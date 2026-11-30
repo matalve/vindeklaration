@@ -16,6 +16,9 @@ filter in one tap, with the denominator visible before anything is ranked.
 
 Constraints: the honesty rules in PRODUCT.md and docs/site-plan.md; the
 ready-made lists work without JavaScript, so the type selector must too.
+Every coverage figure (share, total, the three counts, the bar's segment
+widths) comes from the build's stats each night; the numbers in the mockup
+are a dated snapshot and must never be copied into the template.
 
 ## Direction contract
 

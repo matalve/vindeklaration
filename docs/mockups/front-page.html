@@ -89,6 +89,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-sp
 td.k{width:30px}
 .key{display:inline-block;width:18px;height:14px;border:1px solid var(--ink);border-radius:2px;vertical-align:-2px}
 caption{text-align:left;font-size:15px;color:var(--ink2);padding-bottom:6px}
+.sample{display:inline-block;margin:0 0 12px;padding:2px 8px;border:1px dashed var(--ink2);border-radius:4px;font-size:13px;color:var(--ink2)}
 .cov .note{color:var(--ink2);font-size:15px;margin:14px 0 6px;max-width:60ch}
 
 /* secondary routes */
@@ -167,8 +168,13 @@ footer p{margin:0 0 6px;max-width:70ch}
       <p>Välj typ, pris och land, så visas vad de vinerna deklarerar.</p>
     </section>
 
+    <!-- Every figure in this section is a snapshot of the 2026-11-30 build.
+         The template must take them from the build's stats (declared_share,
+         wines, read, partial, silent), as templates/index.html does today,
+         and size the bar segments from the same values. -->
     <section class="cov" aria-labelledby="cov-h">
       <h2 id="cov-h">Hur mycket av hyllan som deklarerar</h2>
+      <p class="sample">Exempelsiffror från bygget 30 november 2026. På sajten kommer de från nattens bygge.</p>
       <p class="lead"><strong>23,6 %</strong> av vinerna på Systembolaget deklarerar sina ingredienser.</p>
       <div class="shelf" role="img" aria-label="Hyllan om 15 700 viner: 3 677 deklarerar och kunde tolkas, 24 deklarerar men kunde inte tolkas helt, 11 999 deklarerar inga ingredienser.">
         <span class="s-read" style="width:23.42%"></span><span class="s-part" style="width:.15%"></span><span class="s-none" style="flex:1"></span>
