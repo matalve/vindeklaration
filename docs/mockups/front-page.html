@@ -1,0 +1,203 @@
+<title>Startsidan, mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Front page mockup: the category canon at GOV.UK / Our World in Data craft.
+   Chosen 2026-11-30: variant A (the list chooser before coverage) and the
+   reader's own system fonts, so the page fetches nothing for decoration.
+   Static and self-contained; the type selector works without JavaScript. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fafaf9,#121212);
+  --surface:light-dark(#ffffff,#1c1b1b);
+  --ink:light-dark(#1f2328,#ecebea);
+  --ink2:light-dark(#4a5058,#b9b6b2);
+  --rule:light-dark(#d9d7d3,#3a3836);
+  --wine:#6b2737;
+  --link:light-dark(#6b2737,#e4a0ae);
+  --onwine:#ffffff;
+  --focus:light-dark(#ffbf47,#ffbf47);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--wine);color:#fff}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+p,li{text-wrap:pretty}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+
+
+/* site header */
+.site{background:var(--wine);color:var(--onwine);padding-block:14px 18px}
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;font-size:21px;letter-spacing:-.01em;margin-right:auto}
+.brand svg{width:20px;height:24px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;order:3;width:100%}
+.nav a,.lang{color:#fff;text-decoration:none}
+.nav a:hover,.lang:hover{text-decoration:underline}
+.lang{font-size:15px}
+.search{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.search input{font:inherit;font-size:16px;padding:11px 10px;border:2px solid #fff;border-right:0;border-radius:6px 0 0 6px;background:#fff;color:#1f2328;min-width:0}
+.search input::placeholder{color:#5d636b}
+.search button{font:inherit;font-weight:600;font-size:16px;padding:0 14px;border:2px solid #fff;border-radius:0 6px 6px 0;background:#3f1520;color:#fff;cursor:pointer}
+.hint{grid-column:1/-1;margin:6px 0 0;font-size:14px;color:#f3dfe3}
+
+/* page */
+main{padding-block:22px 48px}
+.cols{display:grid;gap:32px}
+.flow{display:flex;flex-direction:column;gap:28px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.1;letter-spacing:-.02em;font-weight:700;margin:0}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.01em;font-weight:700;margin:0 0 4px}
+h3{font-size:18px;font-weight:600;margin:0}
+.intro p{margin:10px 0 0;max-width:60ch;color:var(--ink2);font-size:17px;line-height:1.5}
+.sub{margin:0 0 16px;color:var(--ink2);font-size:15px}
+
+/* the list chooser */
+.chooser{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:20px}
+.types{border:0;margin:0 0 14px;padding:0}
+.types legend{font-size:15px;font-weight:600;margin-bottom:8px;padding:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:2px;background:light-dark(#f0efec,#2a2928);border-radius:8px;padding:4px}
+.seg input{position:absolute;opacity:0}
+.seg label{text-align:center;padding:10px 8px;border-radius:6px;font-weight:500;font-size:15px;white-space:nowrap;cursor:pointer;color:var(--ink2)}
+.seg input:checked+label{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.12),0 0 0 1px var(--rule)}
+.seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:1px}
+.prices{display:none;gap:8px;grid-template-columns:minmax(0,1fr)}
+.chooser:has(#t-rott:checked) .p-rott,.chooser:has(#t-vitt:checked) .p-vitt,.chooser:has(#t-mous:checked) .p-mous,.chooser:has(#t-rose:checked) .p-rose{display:grid}
+.price{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--ink)}
+.price b{font-weight:600;font-size:17px;display:block}
+.price span{color:var(--ink2);font-size:14px}
+.price i{font-style:normal;color:var(--link);font-size:20px}
+a.price:hover{border-color:var(--link);background:light-dark(#fbf6f7,#241a1c)}
+.price.none{color:var(--ink2);border-style:dashed}
+.more{display:inline-block;margin-top:16px;font-weight:600}
+.more+p{margin:4px 0 0;color:var(--ink2);font-size:15px}
+
+/* coverage, shown as data */
+.cov .lead{margin:0 0 14px;font-size:19px;line-height:1.4;max-width:46ch}
+.cov .lead strong{font-size:clamp(34px,5vw,44px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.shelf{display:flex;height:28px;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.shelf span{display:block;height:100%}
+.s-read{background:var(--ink)}
+.s-part{min-width:3px;background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.s-none{background:var(--surface)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin:4px 0 12px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:9px 0;border-top:1px solid var(--rule);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;padding-left:12px}
+td.k{width:30px}
+.key{display:inline-block;width:18px;height:14px;border:1px solid var(--ink);border-radius:2px;vertical-align:-2px}
+caption{text-align:left;font-size:15px;color:var(--ink2);padding-bottom:6px}
+.cov .note{color:var(--ink2);font-size:15px;margin:14px 0 6px;max-width:60ch}
+
+/* secondary routes */
+.aside h2{font-size:19px}
+.aside ul{list-style:none;margin:8px 0 0;padding:0}
+.aside li{padding:12px 0;border-top:1px solid var(--rule)}
+.aside li a{font-weight:600}
+.aside li p{margin:2px 0 0;font-size:15px;color:var(--ink2)}
+
+footer{border-top:1px solid var(--rule);padding-block:20px 36px;font-size:14px;color:var(--ink2)}
+footer p{margin:0 0 6px;max-width:70ch}
+
+@media(min-width:700px){.prices{grid-template-columns:repeat(3,minmax(0,1fr))}.price{flex-direction:column;align-items:flex-start;min-height:96px}.price i{align-self:flex-end;margin-top:auto}}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:56px}.aside{padding-top:8px}.search{max-width:640px}.nav{order:0;width:auto}h1{max-width:20ch;text-wrap:balance}.intro p{font-size:19px}.flow{gap:36px}main{padding-block:32px 56px}.seg{grid-auto-columns:minmax(0,1fr)}.seg label{font-size:16px}.chooser{padding:24px}}
+</style>
+
+<header class="site pad"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="https://vindeklaration.se/"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M3 1h10l-.6 6.2A4.4 4.4 0 0 1 8 11.2a4.4 4.4 0 0 1-4.4-4L3 1Z M8 11.2V18 M4.5 18.5h7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>vindeklaration</a>
+    <nav class="nav" aria-label="Huvudmeny">
+      <a href="https://vindeklaration.se/hitta/">Hitta ett vin</a>
+      <a href="https://vindeklaration.se/tillsats/">Ämnen</a>
+      <a href="https://vindeklaration.se/tackning/">Täckning</a>
+      <a href="https://vindeklaration.se/metod/">Metod</a>
+    </nav>
+    <a class="lang" href="https://vindeklaration.se/en/" lang="en">In English</a>
+  </div>
+  <form class="search" role="search" action="https://vindeklaration.se/" method="get">
+    <label class="vh" for="q">Sök vin</label>
+    <input id="q" name="q" type="search" placeholder="Sök på namn eller artikelnummer" aria-describedby="q-hint" autocomplete="off">
+    <button type="submit">Sök</button>
+    <p class="hint" id="q-hint">Namn, producent eller artikelnumret från hyllkanten. Minst två tecken.</p>
+  </form>
+</div></header>
+
+<main class="pad"><div class="wrap cols">
+  <div class="flow">
+    <section class="intro">
+      <h1>Vad vinerna på Systembolaget deklarerar att de innehåller</h1>
+      <p>Slå upp ett vin och se vad leverantören deklarerat att det innehåller, eller jämför en hel hylla på en gång. Sajten redovisar vad som står i förteckningen, inte vad som finns i flaskan.</p>
+    </section>
+
+    <section class="chooser" aria-labelledby="ch-h">
+      <h2 id="ch-h">Färst deklarerade tillsatser, per typ och pris</h2>
+      <p class="sub">Färdiga listor, byggda i natt. Bara viner som går att köpa.</p>
+      <fieldset class="types">
+        <legend>Typ av vin</legend>
+        <div class="seg">
+          <input type="radio" name="t" id="t-rott" checked><label for="t-rott">Rött</label>
+          <input type="radio" name="t" id="t-vitt"><label for="t-vitt">Vitt</label>
+          <input type="radio" name="t" id="t-mous"><label for="t-mous">Mousserande</label>
+          <input type="radio" name="t" id="t-rose"><label for="t-rose">Rosé</label>
+        </div>
+      </fieldset>
+      <div class="prices p-rott">
+        <a class="price" href="https://vindeklaration.se/lista/rott-vin/"><div><b>Alla priser</b><span>Rött vin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/rott-vin-under-150-kr/"><div><b>Under 150 kr</b><span>Rött vin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/rott-vin-under-100-kr/"><div><b>Under 100 kr</b><span>Rött vin</span></div><i aria-hidden="true">→</i></a>
+      </div>
+      <div class="prices p-vitt">
+        <a class="price" href="https://vindeklaration.se/lista/vitt-vin/"><div><b>Alla priser</b><span>Vitt vin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/vitt-vin-under-150-kr/"><div><b>Under 150 kr</b><span>Vitt vin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/vitt-vin-under-100-kr/"><div><b>Under 100 kr</b><span>Vitt vin</span></div><i aria-hidden="true">→</i></a>
+      </div>
+      <div class="prices p-mous">
+        <a class="price" href="https://vindeklaration.se/lista/mousserande-vin/"><div><b>Alla priser</b><span>Mousserande vin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/mousserande-vin-under-150-kr/"><div><b>Under 150 kr</b><span>Mousserande vin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/mousserande-vin-under-100-kr/"><div><b>Under 100 kr</b><span>Mousserande vin</span></div><i aria-hidden="true">→</i></a>
+      </div>
+      <div class="prices p-rose">
+        <a class="price" href="https://vindeklaration.se/lista/rosevin/"><div><b>Alla priser</b><span>Rosévin</span></div><i aria-hidden="true">→</i></a>
+        <a class="price" href="https://vindeklaration.se/lista/rosevin-under-150-kr/"><div><b>Under 150 kr</b><span>Rosévin</span></div><i aria-hidden="true">→</i></a>
+        <div class="price none"><div><b>Under 100 kr</b><span>Ingen lista för rosévin i den här prisklassen</span></div></div>
+      </div>
+      <a class="more" href="https://vindeklaration.se/hitta/">Fler val i Hitta ett vin →</a>
+      <p>Välj typ, pris och land, så visas vad de vinerna deklarerar.</p>
+    </section>
+
+    <section class="cov" aria-labelledby="cov-h">
+      <h2 id="cov-h">Hur mycket av hyllan som deklarerar</h2>
+      <p class="lead"><strong>23,6 %</strong> av vinerna på Systembolaget deklarerar sina ingredienser.</p>
+      <div class="shelf" role="img" aria-label="Hyllan om 15 700 viner: 3 677 deklarerar och kunde tolkas, 24 deklarerar men kunde inte tolkas helt, 11 999 deklarerar inga ingredienser.">
+        <span class="s-read" style="width:23.42%"></span><span class="s-part" style="width:.15%"></span><span class="s-none" style="flex:1"></span>
+      </div>
+      <div class="scale" aria-hidden="true"><span>0</span><span>15 700 viner</span></div>
+      <table>
+        <caption>Så fördelar sig hyllan, 15 700 viner</caption>
+        <tr><td class="k"><span class="key s-read"></span></td><td>Deklarerar, och all text kunde tolkas</td><td class="n">3 677</td></tr>
+        <tr><td class="k"><span class="key s-part"></span></td><td>Deklarerar, men all text kunde inte tolkas</td><td class="n">24</td></tr>
+        <tr><td class="k"><span class="key s-none"></span></td><td>Deklarerar inga ingredienser</td><td class="n">11 999</td></tr>
+      </table>
+      <p class="note">Kravet gäller vin som producerats efter 8 december 2023, så andelen stiger av sig själv när lagret roterar.</p>
+      <a href="https://vindeklaration.se/tackning/">Täckningen per typ, land och årgång</a>
+    </section>
+  </div>
+
+  <aside class="aside" aria-labelledby="more-h">
+    <h2 id="more-h">Mer på sajten</h2>
+    <ul>
+      <li><a href="https://vindeklaration.se/tillsats/">Ämnen</a><p>Slå upp ett ämne från etiketten och se vilka viner som nämner det.</p></li>
+      <li><a href="https://vindeklaration.se/bara-ett-vin/">Ämnen som bara ett vin redovisar</a><p>Ordnade efter namn. Kan innehålla viner som är slutsålda.</p></li>
+      <li><a href="https://vindeklaration.se/tackning/">Täckning</a><p>Hur stor del av hyllan som lämnat en förteckning, per typ, land och årgång.</p></li>
+      <li><a href="https://vindeklaration.se/metod/">Metod</a><p>Hur deklarationerna läses, räknas och vad sajten avstår från att påstå.</p></li>
+    </ul>
+  </aside>
+</div></main>
+
+<footer class="pad"><div class="wrap">
+  <p>Systembolaget är inte avsändare av och står inte bakom något på den här sidan. Beställning, köp och utlämning sker hos Systembolaget.</p>
+  <p>Det här är en redovisning av vad som står på etiketten, inte en hälsobedömning. Vin är alkohol, och det är den relevanta risken.</p>
+  <p>vindeklaration · <a href="https://vindeklaration.se/metod/">Metod</a></p>
+</div></footer>
