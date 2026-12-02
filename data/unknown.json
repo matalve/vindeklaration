@@ -81,6 +81,11 @@
    "example": "https://www.systembolaget.se/produkt/vin/x-7583801/"
   },
   {
+   "token": "karboximetylcellusa",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-7604501/"
+  },
+  {
    "token": "antioxidenter",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-7797002/"
@@ -144,6 +149,10 @@
  "fuzzy_matches": [
   {
    "match": "konservaringsmedel -> konservringsmedel",
+   "wines": 1
+  },
+  {
+   "match": "karboximetylcellusa -> karboximetylcelluosa",
    "wines": 1
   },
   {
