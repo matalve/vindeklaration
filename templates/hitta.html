@@ -102,16 +102,8 @@
   <p class="explain">{{ s.noscript }}</p>
 </noscript>
 
-{% if lists %}
-<nav class="other-lists">
-  <h2>{{ s.list_others }}</h2>
-  <ul>
-  {% for o in lists %}
-    <li><a href="{{ lang_root }}/{{ s.list_url }}/{{ o.slug }}/">{{ o.heading }}</a></li>
-  {% endfor %}
-  </ul>
-</nav>
-{% endif %}
+{% from "_lists.html" import list_table with context %}
+{{ list_table(list_grid, s, lang_root) }}
 
 <script>
   window.SITE = {

@@ -1405,3 +1405,38 @@ def test_a_list_under_150_kr_leaves_out_a_wine_at_150_kr() -> None:
     assert all(w["price"] < 150 for w in under["held"])
     assert "At the cap" not in [w["name"] for w in under["ranked"]]
     assert "At the cap" in [w["name"] for w in by_slug["rott-vin"]["ranked"]]
+
+
+def test_the_list_table_marks_the_current_list_and_strikes_a_missing_band() -> None:
+    """The other lists, on every list page and the filter, as one table built
+    from the same slices: the page the reader is on is marked rather than
+    offered again, and a band with no list tonight is shown struck, never as a
+    link to a page that was not built."""
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from src.site import TEMPLATE_DIR, strings
+
+    env = Environment(loader=FileSystemLoader(TEMPLATE_DIR),
+                      autoescape=select_autoescape(["html"]),
+                      trim_blocks=True, lstrip_blocks=True)
+    macro = env.from_string(
+        '{% from "_lists.html" import list_table with context %}'
+        '{{ list_table(grid, s, "", current) }}'
+    )
+    grid = [
+        {"label": "Rött vin", "cells": [{"cap": None, "slug": "rott-vin"},
+                                        {"cap": 150, "slug": "rott-vin-under-150-kr"},
+                                        {"cap": 100, "slug": "rott-vin-under-100-kr"}]},
+        {"label": "Rosévin", "cells": [{"cap": None, "slug": "rosevin"},
+                                       {"cap": 150, "slug": "rosevin-under-150-kr"},
+                                       {"cap": 100, "slug": None}]},
+    ]
+    html = macro.render(grid=grid, s=strings("sv"), current="rott-vin-under-150-kr",
+                        list_minimum=100)
+
+    assert html.count('aria-current="page"') == 1
+    current = html[html.index('aria-current="page"') - 120:html.index('aria-current="page"')]
+    assert "/lista/rott-vin-under-150-kr/" in current
+    assert html.count("<a ") == 5
+    assert "/lista/rosevin-under-100-kr/" not in html
+    assert "<s>Under 100 kr</s>" in html
+    assert "100" in html[html.index("<s>Under 100 kr</s>"):]

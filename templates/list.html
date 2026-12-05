@@ -83,15 +83,7 @@
 
 <p class="hint"><a href="{{ lang_root }}/{{ s.find_url }}/">{{ s.list_to_filter }}</a></p>
 
-{% if other_lists %}
-<nav class="other-lists">
-  <h2>{{ s.list_others }}</h2>
-  <ul>
-  {% for o in other_lists %}
-    <li><a href="{{ lang_root }}/{{ s.list_url }}/{{ o.slug }}/">{{ o.heading }}</a></li>
-  {% endfor %}
-  </ul>
-</nav>
-{% endif %}
+{% from "_lists.html" import list_table with context %}
+{{ list_table(list_grid, s, lang_root, sl.slug) }}
 </article>
 {% endblock %}

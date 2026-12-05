@@ -1104,10 +1104,6 @@ def build(output: Path, limit: int | None = None) -> None:
             key = "list_heading_cap" if sl["cap"] else "list_heading"
             return s[key].replace("{cat}", label).replace("{cap}", str(sl["cap"] or ""))
 
-        list_links = [
-            {"slug": sl["slug"], "heading": heading_for(sl)} for sl in slices
-        ]
-
         # The front page's chooser: one row per type, one cell per price band,
         # in the fixed order of LIST_PRICE_CAPS. Built from the same slices as
         # the list pages, so a band that fell under LIST_MINIMUM tonight is an
@@ -1176,7 +1172,8 @@ def build(output: Path, limit: int | None = None) -> None:
                 lang=lang, s=s, base=base, lang_root=lang_root,
                 generated=generated, cdn_checked=CDN_CHECKED,
                 additive_names=additive_names(wines, lang),
-                facet_labels=facets, lists=list_links, filled=facets_filled,
+                facet_labels=facets, filled=facets_filled,
+                list_grid=list_grid, list_minimum=LIST_MINIMUM,
             ),
             encoding="utf-8",
         )
@@ -1187,16 +1184,13 @@ def build(output: Path, limit: int | None = None) -> None:
         for sl in slices:
             page = prefix / s["list_url"] / sl["slug"]
             page.mkdir(parents=True, exist_ok=True)
-            others = [
-                {"slug": o["slug"], "heading": heading_for(o)}
-                for o in slices if o["slug"] != sl["slug"]
-            ]
             (page / "index.html").write_text(
                 list_template.render(
                     section="find",
                     **urls(f"/{sv_s['list_url']}/{sl['slug']}/",
                            f"/en/{en_s['list_url']}/{sl['slug']}/"),
-                    sl=sl, heading=heading_for(sl), other_lists=others,
+                    sl=sl, heading=heading_for(sl),
+                    list_grid=list_grid, list_minimum=LIST_MINIMUM,
                     lang=lang, s=s, base=base, lang_root=lang_root,
                     generated=generated, cdn_checked=CDN_CHECKED,
                     facet_labels=facets,
