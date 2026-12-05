@@ -52,6 +52,20 @@ def image_base_url(product: dict) -> str | None:
     return None
 
 
+def food_pairings(product: dict, detail: dict) -> list[str]:
+    """The wine's food pairings, from the product page where it has been read.
+
+    The catalog's `tasteSymbols` is empty on every wine since the search API
+    stopped returning it (see DETAIL_FIELDS in details.py). It stays as the
+    fallback for a cached record fetched before the page field was kept, and
+    for the day the search API serves it again; until the weekly refresh has
+    passed, such a wine simply has no pairing recorded, as before.
+    """
+    if "tasteSymbolsList" in detail:
+        return list(detail.get("tasteSymbolsList") or [])
+    return list(product.get("tasteSymbols") or [])
+
+
 def build_records() -> list[dict]:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     records = []
@@ -87,7 +101,7 @@ def build_records() -> list[dict]:
             "volume_ml": product.get("volume"),
             "alcohol_percentage": product.get("alcoholPercentage"),
             "grapes": product.get("grapes") or [],
-            "food_pairings": product.get("tasteSymbols") or [],
+            "food_pairings": food_pairings(product, detail),
             "serving_note": product.get("usage"),
             "organic": bool(product.get("isOrganic")),
             "natural_wine": bool(detail.get("isNaturalWine")),
