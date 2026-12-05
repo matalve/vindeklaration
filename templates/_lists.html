@@ -1,0 +1,33 @@
+{# The ready-made lists as one compact table: a row per type, a cell per
+   price band in the fixed order of LIST_PRICE_CAPS, built from the same
+   slices as the pages themselves. It replaced a column of eleven underlined
+   headings that repeated "with the fewest declared additives" eleven times,
+   the same wall the front page lost on 2026-12-05. A band with no list
+   tonight is shown and struck rather than left out; the page the reader is
+   on is marked, not linked. No counts: a number beside a link reads as a
+   score. #}
+{% macro list_table(grid, s, lang_root, current=None) %}
+{% if grid %}
+<nav class="other-lists" aria-labelledby="other-lists-h">
+  <h2 id="other-lists-h">{{ s.list_others }}</h2>
+  <p class="explain">{{ s.chooser_heading }}</p>
+  <ul>
+{% for row in grid %}
+    <li>
+      <span class="kind">{{ row.label }}</span>
+{% for cell in row.cells %}
+{% set band = s.price_under|replace("{cap}", cell.cap|string) if cell.cap else s.price_all %}
+{% if cell.slug and cell.slug == current %}
+      <a href="{{ lang_root }}/{{ s.list_url }}/{{ cell.slug }}/" aria-current="page" aria-label="{{ row.label }}, {{ band|lower }}">{{ band }}</a>
+{% elif cell.slug %}
+      <a href="{{ lang_root }}/{{ s.list_url }}/{{ cell.slug }}/" aria-label="{{ row.label }}, {{ band|lower }}">{{ band }}</a>
+{% else %}
+      <span class="none"><s>{{ band }}</s><span class="visually-hidden">: {{ s.chooser_none|replace("{n}", list_minimum|string) }}</span></span>
+{% endif %}
+{% endfor %}
+    </li>
+{% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}
