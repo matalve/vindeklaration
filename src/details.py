@@ -100,6 +100,12 @@ DETAIL_FIELDS = [
     "rawMaterial",
     "production",
     "standardDrinks",
+    # Food pairings ("Passar till"). The search API still filters on them but
+    # has returned `tasteSymbols: []` on every product since some time between
+    # 2026-08-28 and 2026-11-16, so the product page is now the only place a
+    # wine's own list can be read. The page also carries `tasteSymbols` as a
+    # ";"-joined string; the list is the same values, already split.
+    "tasteSymbolsList",
 ]
 
 

@@ -479,3 +479,16 @@ def test_an_ordinary_night_says_nothing_about_the_buildId(
     )
 
     assert "re-checked" not in capsys.readouterr().out
+
+
+def test_food_pairings_are_kept_from_the_product_page():
+    # Shape seen on the live data route 2026-12-05 (253108): the search API
+    # returned `tasteSymbols: []` for the same wine on the same day.
+    product = {
+        "productNumber": "253108",
+        "ingredients": "Druvor",
+        "tasteSymbols": "Fisk;Grönsaker;Pizza;Skaldjur",
+        "tasteSymbolsList": ["Fisk", "Grönsaker", "Pizza", "Skaldjur"],
+    }
+    record = details_module.extract(product)
+    assert record["tasteSymbolsList"] == ["Fisk", "Grönsaker", "Pizza", "Skaldjur"]

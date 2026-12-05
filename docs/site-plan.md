@@ -241,7 +241,7 @@ since left it:
 | Category and style | `categoryLevel2/3` | 100% | The comparison set, see below |
 | Assortment | `assortmentText` | 100% | 71% of the fixed range declares, 10% of order-only |
 | Grape | catalog `grapes` | **57.4%** | 433 distinct, already normalised upstream |
-| Food pairing | catalog `tasteSymbols` | **26.6%** | 16 values — a closed vocabulary, ideal for a facet, but thin |
+| Food pairing | detail `tasteSymbolsList` (was catalog `tasteSymbols`) | **26.6%** in Aug 2026 | 16 values — a closed vocabulary, ideal for a facet, but thin. Moved to the product page in autumn 2026, see below |
 | Additives | the declaration | **20.4%** | The scarce one, and the point of the site |
 | Sugar and energy | detail `nutrition` | ≈ declared | Arrives with the declaration |
 | Vegan, organic | `isVeganFriendly`, `isOrganic` | 100% | Supplier's own flag, not derived from the declaration — and unset means unmarked, not disqualified |
@@ -254,6 +254,12 @@ in the same search response the catalog step already reads, so it costs no
 extra request and no re-crawl. `tasteSymbols` is a controlled list of 16 values
 (Fisk, Skaldjur, Lamm, Nöt, Fläsk, Fågel, Vilt, Grönsaker, Ost, Dessert,
 Asiatiskt, Kryddstarkt, Buffémat, Aperitif, Sällskapsdryck, Avec/digestif);
+**the search API stopped returning it per product** some time between
+2026-08-28 and 2026-11-16 (`tasteSymbols: []` on every wine, though its own
+filter still counts pairings), and the filter showed 0 % filled until it was
+noticed on 2026-12-05. It is now read from the product page's
+`tasteSymbolsList`, which the weekly full refresh already fetches, so the fix
+costs no extra request;
 `usage` is the prose sentence with the serving temperature, quoted, never
 parsed.
 
