@@ -13,12 +13,14 @@
 {%- endblock %}
 
 {% block content %}
-<article class="wine">
+<article class="wine{% if image %} has-image{% endif %}">
 
-  {# The bottle and the name share a row on anything wider than a phone, so the
-     declaration — the reason the page exists — starts near the top instead of
-     below a centred photograph. docs/site-plan.md: design for the image not
-     being there, so the row collapses to a tidy text block without it. #}
+  {# The bottle stands in a narrow column of its own, and the name, the facts
+     and the declaration sit beside it, so the photograph and what the page is
+     about read as one unit instead of a tall picture beside empty paper. On a
+     phone only the name sits beside it and the declaration takes the full
+     width below. docs/site-plan.md: design for the image not being there, so
+     without one the column simply does not exist. #}
   <div class="wine-head{% if not image %} no-image{% endif %}">
     {# Condition 8: images appear here and on no ranked, filtered or comparison
        page. Rendered straight from Systembolaget's CDN — never copied, proxied

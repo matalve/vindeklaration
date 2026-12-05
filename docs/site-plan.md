@@ -762,9 +762,12 @@ instead.
   states differ by frame: a firm ink line when read, dashed when partly read,
   the page's hairline with a regular-weight heading when the wine declares
   nothing. Every other block is a plain section under a smaller sentence-case
-  heading. On a phone the bottle stays small beside the name instead of
-  filling the first screen above it, so the declaration is in view on
-  arrival — the shopper-in-the-aisle journey that has to be fastest.
+  heading. The bottle stands in a narrow column with the name, the facts and
+  the declaration beside it, so the three read as one unit; the photographs
+  are tall and narrow, so it gets a fixed box near their own size and is
+  shown whole, never cropped. On a phone only the name sits beside it and the
+  declaration takes the full width below, in view on arrival — the
+  shopper-in-the-aisle journey that has to be fastest.
 - **The header is a flat wine band from edge to edge**, its contents in the
   page's column, rebuilt 2026-12-05 from the front page mockup. It replaced a
   floating card with the glass standing in its hoist and a serif wordmark; the
