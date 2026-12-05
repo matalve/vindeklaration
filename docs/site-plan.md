@@ -744,9 +744,17 @@ instead.
   declaration state, a substance or a ranking. **A symbol nothing references
   costs its own size on all 15 000 pages**: dropping two unused ones took 4.6 MB
   off a build.
-- **The front page says what it is for** before it shows a search box, and the
-  three doors under it each explain themselves in a sentence. No counts on
-  them: a number beside a door invites being read as a score.
+- **The front page says what it is for**, then gives the purchase planner one
+  task block, rebuilt 2026-12-05 after a design critique: a type selector and
+  the price bands that have a list tonight, each one tap from its `/lista/`
+  page, with a band that fell under the list minimum shown as an empty cell.
+  It works without JavaScript. The search hint sits directly under the header
+  field it describes. Coverage is drawn as one bar in one ink, read against
+  the rest; the partly read are too few to draw to scale and are counted in
+  the table instead of being widened. The rest of the site follows as a list
+  in which each entry explains itself in a sentence. No counts on any of it:
+  a number beside a link invites being read as a score. The design record is
+  in `PRODUCT.md` and `.impeccable/surfaces/`.
 - **The language link is a flag**, with its words kept for a screen reader,
   since a flag names a country and not a language.
 - **The wordmark is a serif from the reader's own machine.** A web font would

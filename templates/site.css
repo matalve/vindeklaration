@@ -646,23 +646,6 @@ fieldset.substances legend { padding: 0 0.4rem; font-size: 0.9rem; }
 .other-lists ul { list-style: none; margin: 0; padding: 0; }
 .other-lists li { padding: 0.3rem 0; }
 
-/* Coverage ----------------------------------------------------------- */
-
-.coverage {
-  margin: 2.5rem 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-}
-.coverage .headline { font-size: 1.05rem; }
-.coverage .headline strong { font-size: 1.9rem; letter-spacing: -0.02em; }
-table.counts { border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; }
-table.counts td { padding: 0.25rem 1rem 0.25rem 0; }
-table.counts td:first-child {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
 /* Method ------------------------------------------------------------- */
 
 .method h2 { margin-top: 2rem; font-size: 1.15rem; }
@@ -1017,53 +1000,169 @@ header .themer button:focus-visible { outline-color: var(--on-wine-lift); }
 
 /* Front page --------------------------------------------------------- */
 
-.intro { margin: 0 0 1.25rem; color: var(--ink); }
+/* The category standard, played straight: one column, one task block, the
+   shelf's coverage shown as data, and the rest of the site in a quiet list.
+   Decided 2026-11-30 (PRODUCT.md, .impeccable/surfaces/). Search status and
+   results come first, directly under the header field they belong to. */
+.search .hint { margin: 0 0 0.5rem; }
 
-.searchbox { position: relative; display: flex; align-items: center; }
-.searchbox .i {
-  position: absolute;
-  left: 0.8rem;
-  width: 1.1em;
-  height: 1.1em;
-  margin: 0;
+.opening h1 {
+  margin: 1.25rem 0 0.6rem;
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.intro { margin: 0; font-size: 1.1rem; color: var(--muted); text-wrap: pretty; }
+
+.chooser, .coverage, .elsewhere { margin: 2.25rem 0; }
+.chooser h2, .coverage h2, .elsewhere h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* The planner's way in. A raised field on the page, the one container on it,
+   because it is the one thing on the page to operate. */
+.chooser {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+.chooser h2 + .explain { margin: 0 0 1rem; }
+.chooser fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.chooser legend { padding: 0; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem; }
+
+/* A segmented control made of radio labels. Which label is lit, and which row
+   of prices shows, is matched by position: the radios, the labels and the
+   rows come in the same order, and there are at most four types. */
+/* Two by two on a phone, where four labels on one row do not fit and a
+   wrapped row leaves one orphan; one row from 30rem. */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 0.75rem;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+.seg label {
+  padding: 0.55rem 0.6rem;
+  border-radius: 6px;
+  text-align: center;
+  white-space: nowrap;
   color: var(--muted);
-  pointer-events: none;
+  font-weight: 500;
+  cursor: pointer;
 }
-.searchbox input[type="search"] { padding-left: 2.6rem; }
+.seg label:hover { color: var(--ink); }
+.chooser input:nth-of-type(1):checked ~ .seg label:nth-of-type(1),
+.chooser input:nth-of-type(2):checked ~ .seg label:nth-of-type(2),
+.chooser input:nth-of-type(3):checked ~ .seg label:nth-of-type(3),
+.chooser input:nth-of-type(4):checked ~ .seg label:nth-of-type(4) {
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--line);
+}
+.chooser input:nth-of-type(1):focus-visible ~ .seg label:nth-of-type(1),
+.chooser input:nth-of-type(2):focus-visible ~ .seg label:nth-of-type(2),
+.chooser input:nth-of-type(3):focus-visible ~ .seg label:nth-of-type(3),
+.chooser input:nth-of-type(4):focus-visible ~ .seg label:nth-of-type(4) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 
-/* Three doors, not a menu bar. Each says what it does in a sentence, because
-   a label alone makes the reader guess and guessing is what the site removes.
-   No counts on them: a number beside "substances" would rank nothing, but a
-   number beside a door invites reading it as a score. */
-.doors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+.prices { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.chooser input:checked ~ .prices { display: none; }
+.chooser input:nth-of-type(1):checked ~ .prices:nth-of-type(1),
+.chooser input:nth-of-type(2):checked ~ .prices:nth-of-type(2),
+.chooser input:nth-of-type(3):checked ~ .prices:nth-of-type(3),
+.chooser input:nth-of-type(4):checked ~ .prices:nth-of-type(4) { display: grid; }
+
+.price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
-  margin: 2rem 0;
-}
-.doors a {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0 0.5rem;
-  align-items: start;
   padding: 0.85rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 4px;
-  text-decoration: none;
+  border-radius: 8px;
   color: var(--ink);
+  text-decoration: none;
 }
-.doors a:hover { border-color: var(--accent); }
-.doors .i { color: var(--accent); margin: 0.15rem 0 0; }
-.doors .door-name { font-weight: 600; color: var(--accent); }
-.doors .door-note {
-  grid-column: 2;
-  font-size: 0.85rem;
-  color: var(--muted);
-  line-height: 1.45;
+a.price::after { content: "→"; color: var(--accent); font-size: 1.2rem; line-height: 1; }
+a.price:hover { border-color: var(--accent); }
+.price .band { display: block; font-weight: 600; }
+.price .kind { display: block; font-size: 0.85rem; color: var(--muted); }
+.price.none { border-style: dashed; color: var(--muted); }
+.price.none .band { font-weight: 500; }
+
+@media (min-width: 30rem) {
+  .seg { grid-template-columns: repeat(4, auto); }
+}
+@media (min-width: 36rem) {
+  .prices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .price { flex-direction: column; align-items: flex-start; min-height: 5.75rem; }
+  a.price::after { margin-top: auto; align-self: flex-end; }
 }
 
-.other-lists.ready { margin-top: 2rem; }
-.other-lists.ready .explain { margin: 0 0 0.5rem; }
+.chooser .more { margin: 1rem 0 0; font-weight: 600; }
+.chooser .only-one {
+  margin: 1rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Coverage, as data. One ink: read is filled, partly read is a lighter fill
+   of the same ink (at true scale it is under a pixel), silent is the empty
+   remainder. */
+.coverage .headline { margin: 0.5rem 0 0.4rem; font-size: 1.1rem; max-width: 32em; }
+.coverage .headline strong {
+  display: block;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+svg.shelf { display: block; width: 100%; height: 1.6rem; margin: 0 0 0.9rem; }
+svg.shelf .ink { fill: var(--ink); }
+svg.shelf .part { fill: var(--ink); fill-opacity: 0.4; }
+svg.shelf .frame { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+
+table.counts { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.counts caption { padding-bottom: 0.35rem; text-align: left; font-size: 0.9rem; color: var(--muted); }
+table.counts td { padding: 0.5rem 0; border-top: 1px solid var(--line); vertical-align: middle; }
+table.counts td.key { width: 1.75rem; }
+table.counts td.n {
+  width: 1%;
+  padding-right: 0.85rem;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 0.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.swatch.read { background: var(--ink); }
+.swatch.partial { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.coverage .explain { max-width: 34em; margin-bottom: 0.9rem; }
+.chooser .explain, .coverage .explain, .elsewhere li p { text-wrap: pretty; }
+
+/* The rest of the site: a list, not a row of doors. Each entry says what it
+   is for in a sentence; none carries a count. */
+.elsewhere ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.elsewhere li { padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.elsewhere li a { font-weight: 600; }
+.elsewhere li p { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
 /* The vintage figure ------------------------------------------------- */
 
