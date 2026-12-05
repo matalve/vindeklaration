@@ -1217,19 +1217,101 @@ def test_the_list_page_says_that_some_wines_may_be_sold_out() -> None:
 
 
 def test_the_front_page_lists_it_last_among_the_ready_made_lists() -> None:
-    """After the generated ones, in the same list, and the note above the list
-    says there is one more kind: "one per type of wine and price band" alone
-    would be wrong about it."""
+    """Last in the list chooser, after every generated list, and followed by
+    its own stock note: the chooser says its lists hold only orderable wines,
+    and this one does not filter on stock."""
     index = re.sub(r"\{#.*?#\}", "", _template("index.html"), flags=re.DOTALL)
-    block = index[index.index('<nav class="other-lists ready">'):]
-    block = block[:block.index("</nav>")]
-    loop_end = block.index("{% endfor %}")
+    block = index[index.index('<section class="chooser"'):]
+    block = block[:block.index("</section>")]
+    grid_end = block.index("</fieldset>")
     entry = block.index("{{ s.only_one_url }}")
-    assert loop_end < entry, "it must come after the generated lists"
-    assert block.count("<li>") == 2 and block.rindex("<li>") > loop_end
+    assert grid_end < entry, "it must come after the generated lists"
+    assert block.count("{{ s.only_one_url }}") == 1
+    assert block.index("{{ s.only_one_stock }}") > entry
     strings = json.loads(_template("strings.json"))
-    assert "bara ett vin" in strings["sv"]["ready_lists_note"]
-    assert "only one wine" in strings["en"]["ready_lists_note"]
+    assert "beställa" in strings["sv"]["chooser_note"]
+    assert "ordered" in strings["en"]["chooser_note"]
+
+
+def _render_front(list_grid: list[dict], lang: str = "sv", stats: dict | None = None) -> str:
+    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from src.site import TEMPLATE_DIR, pct, strings
+
+    env = Environment(loader=FileSystemLoader(TEMPLATE_DIR),
+                      autoescape=select_autoescape(["html"]),
+                      trim_blocks=True, lstrip_blocks=True)
+    env.filters["pct"] = pct
+    env.filters["count"] = count
+    env.globals["asset"] = lambda name: "/" + name
+    return env.get_template("index.html").render(
+        s=strings(lang), lang=lang, lang_root="", base="", section="home",
+        stats=stats or {"wines": 10, "read": 3, "partial": 1, "silent": 6,
+                        "declared_share": 40.0},
+        list_grid=list_grid, list_minimum=100, generated="2026-12-05",
+        additive_names={}, alternates=[],
+        canonical=None, origin="https://example.org",
+    )
+
+
+def test_the_front_page_chooser_is_built_from_the_slices() -> None:
+    """One radio and one row per type that has any list, one cell per price
+    band in a fixed order, and a band with no list tonight is an empty cell
+    rather than a link to a page that was not built."""
+    html = _render_front([
+        {"label": "Rött vin", "cells": [{"cap": None, "slug": "rott-vin"},
+                                        {"cap": 150, "slug": "rott-vin-under-150-kr"},
+                                        {"cap": 100, "slug": "rott-vin-under-100-kr"}]},
+        {"label": "Rosévin", "cells": [{"cap": None, "slug": "rosevin"},
+                                       {"cap": 150, "slug": "rosevin-under-150-kr"},
+                                       {"cap": 100, "slug": None}]},
+    ])
+    chooser = html[html.index('<section class="chooser"'):]
+    chooser = chooser[:chooser.index("</section>")]
+    assert chooser.count('type="radio"') == 2
+    assert chooser.count('<ul class="prices"') == 2
+    assert chooser.count('class="price"') == 5
+    assert chooser.count('class="price none"') == 1
+    assert "/lista/rosevin-under-100-kr/" not in chooser
+    assert "Under 150 kr" in chooser
+    assert strings_sv()["chooser_none"].replace("{n}", "100") in chooser
+    assert "2026-12-05" in chooser and "{d}" not in chooser
+    # The header field points at the hint, which sits right under it here.
+    assert 'aria-describedby="hint"' in html
+
+
+def test_the_front_page_coverage_bar_is_sized_by_attributes() -> None:
+    """A future Content-Security-Policy should not have to allow inline style,
+    so the bar's widths are SVG attributes taken from the build's figures."""
+    html = _render_front([])
+    shelf = html[html.index('<svg class="shelf"'):]
+    shelf = shelf[:shelf.index("</svg>")]
+    assert 'viewBox="0 0 10 10"' in shelf and 'width="3"' in shelf
+    # The partly read get their own rect at true width, not the silent's.
+    assert 'class="part" x="3" y="0" width="1"' in shelf
+    assert "style=" not in shelf
+
+
+def test_the_english_counts_agree_with_their_number() -> None:
+    """"25 declares" read as a typo on the English front page. The Swedish
+    verb does not inflect, so only English needs two forms."""
+    many = _render_front([], "en", {"wines": 100, "read": 40, "partial": 25,
+                                    "silent": 35, "declared_share": 65.0})
+    table = many[many.index('<table class="counts">'):many.index("</table>")]
+    assert "declare, but not all of the text could be read" in table
+    assert "declare no ingredients" in table
+    assert "declares" not in table
+    one = _render_front([], "en", {"wines": 100, "read": 1, "partial": 1,
+                                   "silent": 98, "declared_share": 2.0})
+    table = one[one.index('<table class="counts">'):one.index("</table>")]
+    assert "declares, and all of the text could be read" in table
+    assert "declares, but not all of the text could be read" in table
+    start = one.index('<svg class="shelf"')
+    label = one[start:one.index("</svg>", start)]
+    assert "1 declares, but" in label and "98 declare no ingredients" in label
+
+
+def strings_sv() -> dict:
+    return json.loads(_template("strings.json"))["sv"]
 
 
 # --- long-lived caching of what the pages load (issue #19) ----------------------

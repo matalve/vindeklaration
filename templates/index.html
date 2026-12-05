@@ -1,80 +1,127 @@
 {% extends "base.html" %}
 
+{# The hint sits in the header, directly under the field it describes: it
+   used to be a screen-height below it. sok.js writes counts and "no matches"
+   into it, so it is a live region; the field points at it with
+   aria-describedby on this page only. #}
+{% block header_hint %}
+<p id="hint" class="header-hint" aria-live="polite">{{ s.search_hint }}</p>
+{% endblock %}
+
+{# A state after a count. English agrees with the number ("25 declare",
+   "1 declares"); Swedish does not inflect, so both forms are the same there. #}
+{% macro counted(n, one, many) %}{{ n|count(lang) }} {{ one if n == 1 else many }}{% endmacro %}
+
 {% block content %}
+{# Results first, directly under the header, so a search lands where the
+   reader is looking. #}
 <section class="search">
-  <h1>{{ s.tagline }}</h1>
-  {# What the site is for, before the box. The old page opened with a search
-     field and no statement of what it searches, which asks the reader to
-     already know. #}
-  <p class="lede intro">{{ s.intro }}</p>
-  {# No box of its own any more: the header carries the search on every page,
-     and two fields with the same placeholder a few rows apart read as one
-     control shown twice. Results still land here, under the statement of what
-     the site is for — sok.js binds to whichever field the page has. #}
-  <p id="hint" class="hint">{{ s.search_hint }}</p>
-{% if s.wine_pages_note %}
-  <p class="hint note">{{ s.wine_pages_note }}</p>
-{% endif %}
   <ol id="results" class="results"></ol>
 </section>
 
-{# The three things you can actually do, as doors rather than as a menu bar.
-   Wording is deliberately about disclosure and never about contents. #}
-<nav class="doors">
-  <a href="{{ lang_root }}/{{ s.find_url }}/">
-    <svg class="i" aria-hidden="true"><use href="#i-filter"/></svg>
-    <span class="door-name">{{ s.find }}</span>
-    <span class="door-note">{{ s.door_find }}</span>
-  </a>
-  <a href="{{ lang_root }}/{{ s.substance_url }}/">
-    <svg class="i" aria-hidden="true"><use href="#i-tag"/></svg>
-    <span class="door-name">{{ s.substances }}</span>
-    <span class="door-note">{{ s.door_substances }}</span>
-  </a>
-  <a href="{{ lang_root }}/{{ s.coverage_url }}/">
-    <svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>
-    <span class="door-name">{{ s.coverage }}</span>
-    <span class="door-note">{{ s.door_coverage }}</span>
-  </a>
-</nav>
+{# What the site is for, before anything is asked of the reader. #}
+<section class="opening">
+  <h1>{{ s.tagline }}</h1>
+  <p class="lede intro">{{ s.intro }}</p>
+{% if s.wine_pages_note %}
+  <p class="hint note">{{ s.wine_pages_note }}</p>
+{% endif %}
+</section>
 
-{# The denominator, on the front page, before anything is ranked. Four wines in
-   five declare nothing, and that is the site's largest finding rather than a
-   footnote to it. #}
-<section class="coverage">
+{# The planner's way in, and the reason the front page exists: one type, one
+   price band, one tap to a list that was built overnight. Radio buttons and
+   sibling selectors, so it works without JavaScript; without CSS every row
+   simply shows. The heading carries "declared" — the only permitted form —
+   and no cell carries a count, which would read as a score. #}
+{% if list_grid %}
+<section class="chooser" aria-labelledby="chooser-h">
+  <h2 id="chooser-h">{{ s.chooser_heading }}</h2>
+  <p class="explain">{{ s.chooser_note|replace("{d}", generated) }}</p>
+  <fieldset>
+    <legend>{{ s.chooser_type }}</legend>
+{% for row in list_grid %}
+    <input class="visually-hidden" type="radio" name="type" id="type-{{ loop.index }}"{% if loop.first %} checked{% endif %}>
+{% endfor %}
+    <div class="seg">
+{% for row in list_grid %}
+      <label for="type-{{ loop.index }}">{{ row.label }}</label>
+{% endfor %}
+    </div>
+{% for row in list_grid %}
+    <ul class="prices" aria-label="{{ row.label }}">
+{% for cell in row.cells %}
+      <li>
+{% if cell.slug %}
+        <a class="price" href="{{ lang_root }}/{{ s.list_url }}/{{ cell.slug }}/">
+          <span class="what"><span class="band">{% if cell.cap %}{{ s.price_under|replace("{cap}", cell.cap|string) }}{% else %}{{ s.price_all }}{% endif %}</span>
+          <span class="kind">{{ row.label }}</span></span>
+        </a>
+{% else %}
+        {# Shown, not omitted: a missing band is information. #}
+        <span class="price none">
+          <span class="what"><span class="band">{% if cell.cap %}{{ s.price_under|replace("{cap}", cell.cap|string) }}{% else %}{{ s.price_all }}{% endif %}</span>
+          <span class="kind">{{ s.chooser_none|replace("{n}", list_minimum|string) }}</span></span>
+        </span>
+{% endif %}
+      </li>
+{% endfor %}
+    </ul>
+{% endfor %}
+  </fieldset>
+  <p class="more"><a href="{{ lang_root }}/{{ s.find_url }}/">{{ s.chooser_more }}</a></p>
+  <p class="explain">{{ s.door_find }}</p>
+  {# Last on purpose, and a different kind of list: substances, not a slice
+     of wines, and not filtered on stock, which its note says. #}
+  <p class="only-one"><a href="{{ lang_root }}/{{ s.only_one_url }}/">{{ s.only_one_link }}</a></p>
+  <p class="explain">{{ s.only_one_stock }}</p>
+</section>
+{% endif %}
+
+{# The denominator, before anything is ranked: three wines in four declare
+   nothing, and that is the site's largest finding rather than a footnote to
+   it. The bar is one ink; the states differ by fill, half
+   fill and outline, never by colour. Widths are SVG attributes rather than inline styles, so a future
+   Content-Security-Policy need not allow inline style. #}
+<section class="coverage" aria-labelledby="coverage-h">
+  <h2 id="coverage-h">{{ s.coverage_title }}</h2>
   <p class="headline">
     <strong>{{ stats.declared_share|pct(lang) }}</strong>
     {{ s.coverage_lead }}
   </p>
-  <p>{{ s.coverage_rest }}</p>
+  <p class="explain">{{ s.coverage_rest }}</p>
+{% if stats.wines %}
+  <svg class="shelf" viewBox="0 0 {{ stats.wines }} 10" preserveAspectRatio="none" role="img"
+       aria-label="{{ s.counts_caption }}: {{ counted(stats.read, s.state_read_one, s.state_read) }}, {{ counted(stats.partial, s.state_partial|lower, s.counted_partial) }}, {{ counted(stats.silent, s.state_silent|lower, s.counted_silent) }}.">
+    <rect class="ink" x="0" y="0" width="{{ stats.read }}" height="10"/>
+    {# The partly read at their true width, which is under a pixel (24 of
+       15 700): widening them would overstate them several times over, and
+       leaving them out would file them under "declares nothing". The table
+       and the label above carry their count. #}
+    <rect class="part" x="{{ stats.read }}" y="0" width="{{ stats.partial }}" height="10"/>
+    <rect class="frame" x="0" y="0" width="{{ stats.wines }}" height="10" vector-effect="non-scaling-stroke"/>
+  </svg>
+{% endif %}
   <table class="counts">
-    <caption>{{ s.counts_caption }} — {{ stats.wines|count(lang) }} {{ s.wines_word }}</caption>
+    <caption>{{ s.counts_caption }}, {{ stats.wines|count(lang) }} {{ s.wines_word }}</caption>
     <tbody>
-      <tr><td>{{ stats.read|count(lang) }}</td><td>{{ s.state_read }}</td></tr>
-      <tr><td>{{ stats.partial|count(lang) }}</td><td>{{ s.state_partial|lower }}</td></tr>
-      <tr><td>{{ stats.silent|count(lang) }}</td><td>{{ s.state_silent|lower }}</td></tr>
+      <tr><td class="key"><span class="swatch read"></span></td><td class="n">{{ stats.read|count(lang) }}</td><td>{{ s.state_read_one if stats.read == 1 else s.state_read }}</td></tr>
+      <tr><td class="key"><span class="swatch partial"></span></td><td class="n">{{ stats.partial|count(lang) }}</td><td>{{ s.state_partial|lower if stats.partial == 1 else s.counted_partial }}</td></tr>
+      <tr><td class="key"><span class="swatch silent"></span></td><td class="n">{{ stats.silent|count(lang) }}</td><td>{{ s.state_silent|lower if stats.silent == 1 else s.counted_silent }}</td></tr>
     </tbody>
   </table>
+  <p><a href="{{ lang_root }}/{{ s.coverage_url }}/">{{ s.coverage_more }}</a></p>
 </section>
 
-{# Moved above the coverage block 2026-08-03: these are ten finished answers
-   and they were below the fold under a heading that read as an afterthought.
-   The qualifier stays attached — each heading already carries the word
-   declared, which is the only permitted form. #}
-{% if lists %}
-<nav class="other-lists ready">
-  <h2>{{ s.ready_lists }}</h2>
-  <p class="explain">{{ s.ready_lists_note }}</p>
+{# The rest of the site, quieter than the chooser. Each entry says what it is
+   for in a sentence, and none carries a number. #}
+<nav class="elsewhere" aria-labelledby="elsewhere-h">
+  <h2 id="elsewhere-h">{{ s.more_heading }}</h2>
   <ul>
-  {% for o in lists %}
-    <li><a href="{{ lang_root }}/{{ s.list_url }}/{{ o.slug }}/">{{ o.heading }}</a></li>
-  {% endfor %}
-    {# Last on purpose, and a different kind of list: substances, not a slice of
-       wines, and not ordered by anything. The note above says so. #}
-    <li><a href="{{ lang_root }}/{{ s.only_one_url }}/">{{ s.only_one_link }}</a></li>
+    <li><a href="{{ lang_root }}/{{ s.substance_url }}/">{{ s.substances }}</a><p>{{ s.door_substances }}</p></li>
+    <li><a href="{{ lang_root }}/{{ s.coverage_url }}/">{{ s.coverage }}</a><p>{{ s.door_coverage }}</p></li>
+    <li><a href="{{ lang_root }}/{{ s.method_url }}/">{{ s.method }}</a><p>{{ s.method_description }}</p></li>
   </ul>
 </nav>
-{% endif %}
 
 <script>
   window.SITE = {

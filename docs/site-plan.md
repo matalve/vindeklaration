@@ -744,13 +744,29 @@ instead.
   declaration state, a substance or a ranking. **A symbol nothing references
   costs its own size on all 15 000 pages**: dropping two unused ones took 4.6 MB
   off a build.
-- **The front page says what it is for** before it shows a search box, and the
-  three doors under it each explain themselves in a sentence. No counts on
-  them: a number beside a door invites being read as a score.
+- **The front page says what it is for**, then gives the purchase planner one
+  task block, rebuilt 2026-12-05 after a design critique: a type selector and
+  the price bands that have a list tonight, each one tap from its `/lista/`
+  page, with a band that fell under the list minimum shown as an empty cell.
+  It works without JavaScript. The search hint sits directly under the header
+  field it describes. Coverage is drawn as one bar in one ink, read against
+  the rest; the partly read are too few to draw to scale and are counted in
+  the table instead of being widened. The rest of the site follows as a list
+  in which each entry explains itself in a sentence. No counts on any of it:
+  a number beside a link invites being read as a score. The design record is
+  in `PRODUCT.md` and `.impeccable/surfaces/`.
 - **The language link is a flag**, with its words kept for a screen reader,
   since a flag names a country and not a language.
-- **The wordmark is a serif from the reader's own machine.** A web font would
-  be the first bytes this project ever asked a browser to fetch for decoration.
+- **The header is a flat wine band from edge to edge**, its contents in the
+  page's column, rebuilt 2026-12-05 from the front page mockup. It replaced a
+  floating card with the glass standing in its hoist and a serif wordmark; the
+  wordmark is now the page's own sans, bold, and the glass sits small beside
+  it. Still no web font: the category standard keeps the reader's system
+  fonts. The field has a visible button as well as Enter, and its placeholder
+  is short ("Namn eller artikelnummer") because the button already says what
+  it does; the label read to a screen reader keeps the full sentence. On a
+  wide screen the band docks at the top, which keeps the count on `/hitta` in
+  view; on a phone it scrolls away.
 - **The icon is drawn by `tools/make_icons.py`** on a 16-unit grid so the
   tab-strip size lands on whole pixels. Its ink is `--accent`, and a test keeps
   the two from drifting.
