@@ -1233,7 +1233,7 @@ def test_the_front_page_lists_it_last_among_the_ready_made_lists() -> None:
     assert "ordered" in strings["en"]["chooser_note"]
 
 
-def _render_front(list_grid: list[dict]) -> str:
+def _render_front(list_grid: list[dict], lang: str = "sv", stats: dict | None = None) -> str:
     from jinja2 import Environment, FileSystemLoader, select_autoescape
     from src.site import TEMPLATE_DIR, pct, strings
 
@@ -1244,9 +1244,9 @@ def _render_front(list_grid: list[dict]) -> str:
     env.filters["count"] = count
     env.globals["asset"] = lambda name: "/" + name
     return env.get_template("index.html").render(
-        s=strings("sv"), lang="sv", lang_root="", base="", section="home",
-        stats={"wines": 10, "read": 3, "partial": 1, "silent": 6,
-               "declared_share": 40.0},
+        s=strings(lang), lang=lang, lang_root="", base="", section="home",
+        stats=stats or {"wines": 10, "read": 3, "partial": 1, "silent": 6,
+                        "declared_share": 40.0},
         list_grid=list_grid, list_minimum=100, generated="2026-12-05",
         additive_names={}, alternates=[],
         canonical=None, origin="https://example.org",
@@ -1289,6 +1289,25 @@ def test_the_front_page_coverage_bar_is_sized_by_attributes() -> None:
     # The partly read get their own rect at true width, not the silent's.
     assert 'class="part" x="3" y="0" width="1"' in shelf
     assert "style=" not in shelf
+
+
+def test_the_english_counts_agree_with_their_number() -> None:
+    """"25 declares" read as a typo on the English front page. The Swedish
+    verb does not inflect, so only English needs two forms."""
+    many = _render_front([], "en", {"wines": 100, "read": 40, "partial": 25,
+                                    "silent": 35, "declared_share": 65.0})
+    table = many[many.index('<table class="counts">'):many.index("</table>")]
+    assert "declare, but not all of the text could be read" in table
+    assert "declare no ingredients" in table
+    assert "declares" not in table
+    one = _render_front([], "en", {"wines": 100, "read": 1, "partial": 1,
+                                   "silent": 98, "declared_share": 2.0})
+    table = one[one.index('<table class="counts">'):one.index("</table>")]
+    assert "declares, and all of the text could be read" in table
+    assert "declares, but not all of the text could be read" in table
+    start = one.index('<svg class="shelf"')
+    label = one[start:one.index("</svg>", start)]
+    assert "1 declares, but" in label and "98 declare no ingredients" in label
 
 
 def strings_sv() -> dict:

@@ -8,6 +8,10 @@
 <p id="hint" class="header-hint" aria-live="polite">{{ s.search_hint }}</p>
 {% endblock %}
 
+{# A state after a count. English agrees with the number ("25 declare",
+   "1 declares"); Swedish does not inflect, so both forms are the same there. #}
+{% macro counted(n, one, many) %}{{ n|count(lang) }} {{ one if n == 1 else many }}{% endmacro %}
+
 {% block content %}
 {# Results first, directly under the header, so a search lands where the
    reader is looking. #}
@@ -87,7 +91,7 @@
   <p class="explain">{{ s.coverage_rest }}</p>
 {% if stats.wines %}
   <svg class="shelf" viewBox="0 0 {{ stats.wines }} 10" preserveAspectRatio="none" role="img"
-       aria-label="{{ s.counts_caption }}: {{ stats.read|count(lang) }} {{ s.state_read }}, {{ stats.partial|count(lang) }} {{ s.state_partial|lower }}, {{ stats.silent|count(lang) }} {{ s.state_silent|lower }}.">
+       aria-label="{{ s.counts_caption }}: {{ counted(stats.read, s.state_read_one, s.state_read) }}, {{ counted(stats.partial, s.state_partial|lower, s.counted_partial) }}, {{ counted(stats.silent, s.state_silent|lower, s.counted_silent) }}.">
     <rect class="ink" x="0" y="0" width="{{ stats.read }}" height="10"/>
     {# The partly read at their true width, which is under a pixel (24 of
        15 700): widening them would overstate them several times over, and
@@ -100,9 +104,9 @@
   <table class="counts">
     <caption>{{ s.counts_caption }}, {{ stats.wines|count(lang) }} {{ s.wines_word }}</caption>
     <tbody>
-      <tr><td class="key"><span class="swatch read"></span></td><td class="n">{{ stats.read|count(lang) }}</td><td>{{ s.state_read }}</td></tr>
-      <tr><td class="key"><span class="swatch partial"></span></td><td class="n">{{ stats.partial|count(lang) }}</td><td>{{ s.state_partial|lower }}</td></tr>
-      <tr><td class="key"><span class="swatch silent"></span></td><td class="n">{{ stats.silent|count(lang) }}</td><td>{{ s.state_silent|lower }}</td></tr>
+      <tr><td class="key"><span class="swatch read"></span></td><td class="n">{{ stats.read|count(lang) }}</td><td>{{ s.state_read_one if stats.read == 1 else s.state_read }}</td></tr>
+      <tr><td class="key"><span class="swatch partial"></span></td><td class="n">{{ stats.partial|count(lang) }}</td><td>{{ s.state_partial|lower if stats.partial == 1 else s.counted_partial }}</td></tr>
+      <tr><td class="key"><span class="swatch silent"></span></td><td class="n">{{ stats.silent|count(lang) }}</td><td>{{ s.state_silent|lower if stats.silent == 1 else s.counted_silent }}</td></tr>
     </tbody>
   </table>
   <p><a href="{{ lang_root }}/{{ s.coverage_url }}/">{{ s.coverage_more }}</a></p>
