@@ -733,9 +733,12 @@ def list_slices(wines: list[dict]) -> list[dict]:
             and not w.get("temporarily_out_of_stock")
         ]
         for cap in LIST_PRICE_CAPS:
+            # Strictly under: the heading and the URL both say "under 150 kr",
+            # and a wine at exactly 150 kr is not under it. The filter's own
+            # field is a maximum price, which is where <= belongs.
             held = [
                 w for w in in_category
-                if cap is None or (w.get("price") is not None and w["price"] <= cap)
+                if cap is None or (w.get("price") is not None and w["price"] < cap)
             ]
             ranked = sorted(
                 (w for w in held if state_of(w) == "declared"),
