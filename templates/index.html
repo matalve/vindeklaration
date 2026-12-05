@@ -127,7 +127,9 @@
   window.SITE = {
     index: "/sok-index.json",
     base: "{{ base }}",
-    noResults: {{ s.no_results|tojson }},
+    noResults: {{ s.search_no_results|tojson }},
+    searchFailed: {{ s.search_failed|tojson }},
+    showMore: {{ s.show_more|tojson }},
     resultsCount: {{ s.results_count|tojson }},
     hint: {{ s.search_hint|tojson }},
     showing: {{ s.showing|tojson }},

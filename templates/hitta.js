@@ -430,7 +430,8 @@ var FIXED_RANGE = "Fast sortiment";
       form.hidden = false;
       form.addEventListener("input", function () { render(data); });
       render(data);
-    }, function () { status.textContent = "…"; });
+    }, function () { status.textContent = "…"; },
+       function () { status.textContent = S.loadFailed; });
   }
 
   start();
