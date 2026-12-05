@@ -88,91 +88,65 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Header ------------------------------------------------------------- */
 
-/* A filled slab rather than a hairline, and a wine glass standing where a
-   flag's hoist would be — the idea is borrowed from the sibling site, where
-   the stripe means something because the subject is flags. It means nothing
-   for wine, so the stripe was replaced by the thing the site is about.
+/* A flat wine band from edge to edge, as in docs/mockups/front-page.html:
+   the category standard rather than the floating card it replaced on
+   2026-12-05. Its contents keep to the same column as the page below, so the
+   wordmark, the field and the heading share one left edge.
 
-   Two rows, because five things on one row is a mess: identity and navigation
-   above, tools below. Grid rather than flex for one reason — a phone needs a
-   different ORDER, not just a different width, and three lines of area names
-   move the navigation under the search field without touching the markup.
+   Two rows on a wide screen: identity and navigation, then the field with
+   the count and the tools beside it. On a phone the navigation moves above
+   the field (see the phone rules below). Grid areas, so the order changes
+   without touching the markup. */
 
-   Wider than the 40rem measure the content keeps: this is chrome, and when it
-   docks it goes edge to edge. Capped anyway, so a wide screen does not get a
-   metre of wine. */
-/* The gap above the slab, as an element rather than a top margin — and it is
-   what the docking observer watches. Watching the header itself was a feedback
-   loop: docking removed the very margin that would have let it read as
-   un-stuck again, so it never came back. A sentinel's geometry never changes,
-   so it cannot lie. Its height is the gap, which makes the two states line up
-   exactly: it leaves the viewport at the same scroll position the header
-   reaches the top. */
-.sticky-sentinel { height: 0.9rem; }
+/* What the docking observer watches: a hairline above the band. When it has
+   scrolled out of view the band is at the top. A sentinel's geometry never
+   changes, so docking cannot feed back into what the observer sees. */
+.sticky-sentinel { height: 1px; }
 
 header {
   position: sticky;
   top: 0;
   z-index: 10;
-  overflow: hidden;
-  /* Wider than the measure, because the top row does not fit inside it: the
-     wordmark, four navigation labels and the two controls need 651 px in
-     English against the 640 px the measure allows, and the theme control was
-     pushed into the padding. The card therefore runs a little past the text
-     column on each side rather than lining up with it exactly — the point of
-     the cap is that the header stays centred over the content instead of
-     reaching for the corners of a wide screen, and 48rem still does that.
-     It stays this width docked as well: a slab that snapped from a card to
-     the full width of a wide screen was the loudest thing on the page. */
-  max-width: calc(var(--measure) + 8rem);
-  margin: 0 auto 0.9rem;
-  padding: 1rem 1.25rem;
+  /* Out through the body's side padding to the window's edges, with the
+     contents padded back in to the page's column. */
+  max-width: none;
+  margin: -1px -1.25rem 0;
+  padding: 0.9rem max(1.25rem, calc((100% + 2.5rem - var(--measure)) / 2)) 1rem;
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  /* The flexible column is shared by the navigation above and the field
+     below, so the links do not claim width the field needs. */
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "glass brand  nav    tools"
-    "glass search search count";
+    "glass  brand  nav    nav   nav"
+    "search search search count tools";
   align-items: center;
   column-gap: 1rem;
-  row-gap: 0.7rem;
-  border-radius: 16px;
+  row-gap: 0.75rem;
   background: var(--wine-slab);
   color: var(--on-wine);
-  box-shadow: 0 10px 25px -5px rgba(91, 33, 48, 0.35);
-  /* Only the shadow eases. Docking changes padding, row-gap and a font
-     size — layout properties, which cannot be interpolated smoothly: the
-     header was re-laid out every frame and the glass stepped with it. A
-     crisp switch reads better than a 180 ms stutter. */
+  /* Only the shadow eases: docking changes padding, which cannot be
+     interpolated without re-laying the band out on every frame. */
   transition: box-shadow 0.18s ease;
 }
 
 /* The same four paths tools/make_icons.py cuts the favicon from, and a test
-   asserts they are identical — the tab and the header cannot drift. A placed
-   grid item spanning both rows: no absolute positioning, no percentage
-   height, and no padding to keep in sync with its width. */
+   asserts they are identical, so the tab and the header cannot drift. Small
+   now, beside the name, rather than standing in the hoist of a card. */
 .hoist-glass {
   grid-area: glass;
   align-self: center;
-  justify-self: start;
-  width: 1.9rem;
-  /* Not `stretch`. Stretched, the box was as tall as both rows while the
-     drawing kept its own 28:54 ratio and letterboxed inside it — so the pivot
-     below sat in empty space under the glass and it swung instead of tipping.
-     Left to its intrinsic ratio the box IS the drawing, and 89% down its
-     centre line is the foot. */
+  width: 0.85rem;
+  /* Left to its intrinsic 28:54 ratio, so the box is the drawing and 89%
+     down its centre line is the foot it tips on. */
   height: auto;
-  margin-right: 0.3rem;
   fill: none;
-  stroke: var(--wine-hoist);
-  stroke-width: 2.2;
+  stroke: var(--on-wine);
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   transform-origin: 50% 89%;
-  /* Only the tip is animated, and only the transform. The stroke colour used
-     to ease alongside it, which meant the vector had to be re-rasterised on
-     every frame of the rotation — the strokes crawled rather than glided.
-     The colour now changes at once and the rotation is left to the
-     compositor, which `will-change` asks it to prepare for. */
+  /* Only the transform animates, so the compositor can rotate the vector
+     without re-rasterising it every frame. */
   will-change: transform;
   transition: transform 0.22s ease;
 }
@@ -182,52 +156,38 @@ header {
 
    `:has(:focus-visible)` rather than `:focus-within`, because the theme switch
    is the only control in the header that does not navigate: tapping it left
-   the focus sitting on the button, and the glass stayed tipped until the
-   reader tapped somewhere else. The links never showed it — the page they load
-   arrives with the glass upright. What the tip is for is the reader moving
-   through the header by keyboard, and that is what `:focus-visible` means; a
-   pointer tap on a button is not it. A browser without `:has()` simply never
-   tips on focus, which is the old behaviour minus the fault. */
+   the focus on the button and the glass stayed tipped. What the tip is for is
+   the reader moving through the header by keyboard, and that is what
+   `:focus-visible` means. */
 header:hover .hoist-glass,
 header:has(:focus-visible) .hoist-glass {
   transform: rotate(-7deg);
   stroke: var(--on-wine-lift);
 }
 
-/* The one place the site uses a serif, and it uses the reader's own. A web
-   font would be the first bytes this project has ever asked a browser to fetch
-   for decoration, on a page whose whole point is loading on a shop's signal —
-   so the wordmark gets character from a stack that is already installed.
-   High-contrast old-style faces first, with the platform defaults behind them;
-   every branch resolves to something with real stroke contrast, which is what
-   separates it from the body text. */
+/* The page's own sans, bold, as in the mockup. It was a serif from the
+   reader's machine until 2026-12-05; the category standard chosen for the
+   site keeps one family throughout. */
 .wordmark {
   grid-area: brand;
-  font-family: "Iowan Old Style", "Hoefler Text", "Palatino Linotype", Palatino,
-               Constantia, Cambria, "Noto Serif", "Liberation Serif", Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-size: 1.3rem;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-decoration: none;
-  color: var(--on-wine);
+  color: var(--on-wine-lift);
   line-height: 1;
 }
-.wordmark:hover { color: var(--on-wine-lift); }
+.wordmark:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 
-/* Flat text and one marker. An earlier draft gave the links pills as well as
-   an underline, which is two markers for the same fact and read as clutter.
-   No icon either: on a filled slab, icon and underline and label together is
-   more chrome than the four words need. */
+/* Flat text and one marker. */
 header nav {
   grid-area: nav;
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 0 1rem;
+  gap: 0 1.1rem;
   /* If a platform's font is wider still, the navigation scrolls rather than
-     shoving the language and theme controls out of the slab. There is 77 px of
-     room in English before this is reached, so it is a floor and not a
-     layout. */
+     shoving everything else out of the band. */
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -236,10 +196,10 @@ header nav::-webkit-scrollbar { display: none; }
 header nav a {
   position: relative;
   padding-bottom: 0.18rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   white-space: nowrap;
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--on-wine);
 }
 header nav a::after {
   content: "";
@@ -255,10 +215,9 @@ header nav a::after {
 header nav a:hover::after,
 header nav a:focus-visible::after,
 header nav a[aria-current="page"]::after { transform: scaleX(1); }
-/* Until now the header did not say where the reader was. aria-current carries
-   the same fact to a screen reader, so this is orientation, not decoration. */
-header nav a[aria-current="page"] { color: var(--on-wine-lift); }
-header nav a[aria-current="page"]::after { background: var(--wine-hoist); }
+/* aria-current carries the same fact to a screen reader, so this is
+   orientation, not decoration. */
+header nav a[aria-current="page"] { color: var(--on-wine-lift); font-weight: 600; }
 
 .header-tools {
   grid-area: tools;
@@ -267,51 +226,51 @@ header nav a[aria-current="page"]::after { background: var(--wine-hoist); }
   gap: 0 0.6rem;
 }
 
-/* Search in the chrome, with the shortcut shown rather than explained. It is a
-   real form: with scripting off it lands on the front page with the query in
-   the box, and no page but that one pays for the 2 MB index. */
+/* Search in the chrome: a field and a button. It is a real form: with
+   scripting off it lands on the front page with the query in the box, and no
+   page but that one pays for the 2 MB index. */
 .hsearch {
   grid-area: search;
-  justify-self: start;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+  display: flex;
   width: 100%;
   min-width: 0;
-  max-width: 26rem;
+  max-width: 34rem;
+}
+.hsearch .field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
 }
 header .hsearch input {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
   width: 100%;
   min-width: 0;
-  height: 2.15rem;
-  padding: 0 2.1rem 0 1.85rem;
+  height: 2.6rem;
+  padding: 0 2.2rem 0 2.2rem;
   color: var(--ink);
   background: var(--field);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  transition: border-color 0.18s ease;
+  border: 2px solid var(--on-wine-lift);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
 }
 header .hsearch input::placeholder { color: var(--muted); }
-header .hsearch input:focus {
-  outline: none;
-  border-color: var(--on-wine-lift);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
-}
+header .hsearch input:focus { outline: 3px solid var(--on-wine-lift); outline-offset: 1px; }
 header .hsearch input:focus ~ kbd { opacity: 0; }
 .hsearch .search-icon {
   position: absolute;
-  left: 0.62rem;
-  width: 0.9em;
-  height: 0.9em;
+  left: 0.75rem;
+  width: 1em;
+  height: 1em;
   margin: 0;
   color: var(--muted);
   pointer-events: none;
 }
 .hsearch kbd {
   position: absolute;
-  right: 0.45rem;
+  right: 0.55rem;
   min-width: 1.2rem;
   height: 1.2rem;
   display: grid;
@@ -324,34 +283,54 @@ header .hsearch input:focus ~ kbd { opacity: 0; }
   pointer-events: none;
   transition: opacity 0.16s ease;
 }
+.hsearch button {
+  flex: none;
+  height: 2.6rem;
+  padding: 0 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-wine-lift);
+  background: rgba(0, 0, 0, 0.28);
+  border: 2px solid var(--on-wine-lift);
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+}
+.hsearch button:hover { background: rgba(0, 0, 0, 0.42); }
+.hsearch button:focus-visible { outline: 3px solid var(--on-wine-lift); outline-offset: 1px; }
 
-/* A count of matches and nothing more — a number is shown as a number, never
-   as a verdict. tabular-nums so the figure does not jump sideways as it
-   changes, which is the difference between reading as steady and as restless. */
+/* The front page's search hint, directly under the field. sok.js writes the
+   number of matches here, so it is also the search's status line. */
+.header-hint {
+  grid-column: 1 / -1;
+  margin: -0.35rem 0 0;
+  font-size: 0.88rem;
+  color: var(--on-wine);
+}
+
+/* A count of matches and nothing more: a number is shown as a number, never
+   as a verdict. tabular-nums so the figure does not jump sideways. */
 .header-count {
   grid-area: count;
   justify-self: end;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--on-wine);
   font-variant-numeric: tabular-nums;
 }
 .header-count b { color: var(--on-wine-lift); font-weight: 600; }
 
-/* Docked. A slab that only gets shorter looks like a bug; one that lies flat
-   against the edge — corners squared, margin gone, shadow reduced to a line —
-   reads as a state someone meant. */
-/* Docked. It keeps its width and its corners — what changes is that it sits
-   tight against the top edge, loses a little height, and trades the soft
-   coloured shadow for a closer one. */
+/* Docked: a little less height, and a line under the band so the page
+   scrolling beneath it has an edge to pass. */
 header[data-stuck] {
-  padding: 0.55rem 1.25rem;
-  row-gap: 0.45rem;
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.7);
+  padding-top: 0.55rem;
+  padding-bottom: 0.6rem;
+  row-gap: 0.5rem;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 8px 18px -12px rgba(0, 0, 0, 0.7);
 }
-header[data-stuck] .wordmark { font-size: 1.1rem; }
-header[data-stuck] .hsearch input { height: 1.75rem; }
-header[data-stuck] .hoist-glass { width: 1.5rem; }
+header[data-stuck] .hsearch input,
+header[data-stuck] .hsearch button { height: 2.2rem; }
+
+main { margin-top: 1rem; }
 
 /* Wine page ---------------------------------------------------------- */
 
@@ -897,105 +876,80 @@ header .themer button:focus-visible { outline-color: var(--on-wine-lift); }
 .lang:focus-visible .flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55); }
 .lang:focus-visible .flag { outline: 2px solid var(--on-wine-lift); outline-offset: 2px; }
 
-/* The phone. C — the docking — is what gets sacrificed: three rows stuck to
-   the top eats a third of a phone screen, and that screen is the one this site
-   was built for, someone standing in a shop. The navigation becomes a strip
-   that scrolls sideways rather than wrapping to a third row, so the slab keeps
-   its height however many entries the nav grows.
+/* The phone. The docking is what gets sacrificed: three rows stuck to the
+   top eat a third of a phone screen, and that screen is the one this site was
+   built for, someone standing in a shop. The navigation sits above the field,
+   as a strip that scrolls sideways rather than wrapping, so the band keeps its
+   height however many entries the nav grows.
 
-   The boundary is 35rem rather than 34: between 545 and 554 px the two-column
-   layout gave the English placeholder 204 px of the 214 it wants, because the
-   column is as wide as the English nav strip above it leaves it. Ten pixels of
-   clipped placeholder is not worth a rule of its own — the phone layout simply
-   starts ten pixels later. `base.html` matches this in matchMedia. */
+   The boundary is 35rem, and `base.html` matches it in matchMedia; a test
+   holds the two together. */
 @media (max-width: 35rem) {
   header,
   header[data-stuck] {
     position: static;
     grid-template-columns: auto 1fr auto;
-    /* The search spans to the right edge. It used to sit in the middle column
-       with `count` beside it, and a grid column is as wide as its widest row —
-       so the search was giving up the ~130 px the language and theme controls
-       need on the row above, whether or not anything was counted below. On a
-       phone that squeezed the placeholder to "Sök på namn el". */
     grid-template-areas:
       "glass brand  tools"
-      "glass search search"
-      "nav   nav    nav";
-    margin: 0.75rem 0;
-    padding: 0.8rem 0.9rem;
-    border-radius: 12px;
+      "nav   nav    nav"
+      "search search search";
+    padding: 0.8rem 1.25rem 0.9rem;
     column-gap: 0.6rem;
-    row-gap: 0.6rem;
-    box-shadow: 0 10px 25px -5px rgba(91, 33, 48, 0.35);
+    row-gap: 0.65rem;
+    box-shadow: none;
   }
-  /* Wordmark and tools together are wider than the slab at 22rem, so both
-     step down. Cheaper than clipping the name. */
-  .wordmark { font-size: 1.15rem; }
-  .hoist-glass { width: 1.5rem; }
-  /* The shortcut badge goes: there is no key to press on a phone, so it was
-     holding 34 px of the field's padding for a hint nobody there can act on.
-     Reclaiming it is what makes the placeholder fit at 360 px. */
+  .wordmark { font-size: 1.2rem; }
+  /* No key to press on a phone, so the shortcut badge goes and its padding
+     comes back to the placeholder. */
   header .hsearch kbd { display: none; }
-  header .hsearch input { padding-right: 0.9rem; }
-  /* The strip itself is set up on the base rule; here it only changes shape. */
+  header .hsearch input { padding-right: 0.6rem; }
   header nav {
     justify-self: stretch;
     flex-wrap: nowrap;
-    gap: 0 1rem;
+    gap: 0 1.1rem;
     padding-bottom: 0.15rem;
   }
-  /* And the count goes. There is no room for it beside a full-width field,
-     and /hitta already states the same figure in its own status line directly
-     below the filters — on a phone the header repeating it is what gets cut. */
+  /* /hitta states the same figure in its own status line under the filters;
+     on a phone the header repeating it is what gets cut. */
   .header-count { display: none; }
+  .header-hint { margin-top: -0.25rem; }
   .themer button, .themer .thumb { width: 1.6rem; }
   .themer[data-at="1"] .thumb { transform: translateX(1.6rem); }
   .themer[data-at="2"] .thumb { transform: translateX(3.2rem); }
   .flag { width: 1.3rem; height: 0.87rem; }
 }
 
-/* Under 24rem the brand line keeps the glass and the name and nothing else.
-
-   The name is set in a serif the platform chooses, so how wide "vindeklaration"
-   is depends on the reader's machine, and the row it shared with the language
-   and theme controls had no slack at any phone width: the middle column is
-   `1fr`, so above the width where it all fits the column simply stretches, and
-   below it the controls are pushed off the slab and cut. Measured here the
-   cutting ran from 329 to about 350 px, and reported from a phone it ran to
-   355 — the same edge, a slightly wider font. Hiding the controls under a
-   number picked from one machine's fonts is guessing at the other machine's,
-   so they get a line of their own instead and the number stops mattering:
-   the brand line now needs 152 px of the 268 a 320 px phone has.
-
-   The field takes a whole row for the older reason — the English placeholder
-   wants 214 px and the column left it 207 at 360 px — and the four links wrap
-   because the English strip is 307 px wide against the 291 a 360 px phone can
-   give it. Both cost a line; both alternatives were cut text. */
-@media (max-width: 24rem) {
+/* Under 22rem the brand line keeps the glass and the name and nothing else:
+   how wide the name and the tools are depends on the reader's fonts, so the
+   tools get a line of their own rather than a guess at the width where they
+   stop fitting. The four links wrap rather than scroll. */
+@media (max-width: 22rem) {
   header,
   header[data-stuck] {
     grid-template-areas:
       "glass  brand  brand"
-      "search search search"
       "nav    nav    nav"
+      "search search search"
       "tools  tools  tools";
   }
-  header nav { flex-wrap: wrap; gap: 0.15rem 0.7rem; }
+  header nav { flex-wrap: wrap; gap: 0.15rem 0.8rem; }
   .header-tools { justify-self: end; }
+  .hsearch button { padding: 0 0.8rem; }
 }
 
-/* 320 px is the narrowest width the site is meant to work at, and the rows
-   above still leave the search field short of its English placeholder below
-   about 345 px — 10 px short at 320, 1 px at 330. So the margins come in to
-   find them, on the page and inside the field both. Nothing is dropped:
-   every control the header has at 1440 px is still here at 320. */
+/* 320 px is the narrowest width the site is meant to work at. The page's
+   margins come in, and the band's with them, so the field keeps room for its
+   placeholder. Nothing is dropped: every control the header has at 1440 px is
+   still here at 320. */
 @media (max-width: 21.5rem) {
   body { padding: 0 0.85rem; }
   header,
-  header[data-stuck] { padding: 0.8rem 0.75rem; }
-  header .hsearch input { padding-left: 1.6rem; }
-  .hsearch .search-icon { left: 0.5rem; }
+  header[data-stuck] { margin: -1px -0.85rem 0; padding: 0.8rem 0.85rem 0.9rem; }
+  /* The button beside it already says search, so the magnifier goes and its
+     room goes to the placeholder. */
+  .hsearch .search-icon { display: none; }
+  header .hsearch input { padding-left: 0.6rem; padding-right: 0.4rem; }
+  .hsearch button { padding: 0 0.6rem; }
 }
 
 /* Front page --------------------------------------------------------- */
@@ -1004,7 +958,6 @@ header .themer button:focus-visible { outline-color: var(--on-wine-lift); }
    shelf's coverage shown as data, and the rest of the site in a quiet list.
    Decided 2026-11-30 (PRODUCT.md, .impeccable/surfaces/). Search status and
    results come first, directly under the header field they belong to. */
-.search .hint { margin: 0 0 0.5rem; }
 
 .opening h1 {
   margin: 1.25rem 0 0.6rem;

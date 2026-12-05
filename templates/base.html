@@ -196,13 +196,23 @@
      form points at the page it is already on, so a search from the header
      lands in the hero results. #}
   <form class="hsearch" role="search" method="get" action="{{ lang_root }}/">
-    <svg class="i search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-    <label class="visually-hidden" for="hq">{{ s.search }}</label>
-    <input type="search" id="hq" name="q" data-search placeholder="{{ s.search }}"
-           autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
-           {%- if section == "home" %} aria-describedby="hint"{% endif %}>
-    <kbd aria-hidden="true">/</kbd>
+    <span class="field">
+      <svg class="i search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="visually-hidden" for="hq">{{ s.search }}</label>
+      <input type="search" id="hq" name="q" data-search placeholder="{{ s.search_placeholder }}"
+             autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+             {%- if section == "home" %} aria-describedby="hint"{% endif %}>
+      <kbd aria-hidden="true">/</kbd>
+    </span>
+    {# A visible button as well as Enter: on a phone the keyboard's own key is
+       not always labelled as search, and a field with no button reads as a
+       filter that applies itself. #}
+    <button type="submit">{{ s.search_button }}</button>
   </form>
+
+  {# The front page puts the search hint here, under the field it describes;
+     sok.js writes its counts into the same element. Other pages have none. #}
+  {% block header_hint %}{% endblock %}
 
   {# Only where something is being counted. On a wine page or /metod there is
      nothing to count, and a counter standing still is worse than none. #}

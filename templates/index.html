@@ -1,12 +1,17 @@
 {% extends "base.html" %}
 
+{# The hint sits in the header, directly under the field it describes: it
+   used to be a screen-height below it. sok.js writes counts and "no matches"
+   into it, so it is a live region; the field points at it with
+   aria-describedby on this page only. #}
+{% block header_hint %}
+<p id="hint" class="header-hint" aria-live="polite">{{ s.search_hint }}</p>
+{% endblock %}
+
 {% block content %}
-{# Search status and results first, directly under the header's field: the
-   hint used to sit a screen-height below the box it described. sok.js writes
-   counts and "no matches" into #hint, so it is a live region; the header field
-   points at it with aria-describedby on this page only. #}
+{# Results first, directly under the header, so a search lands where the
+   reader is looking. #}
 <section class="search">
-  <p id="hint" class="hint" aria-live="polite">{{ s.search_hint }}</p>
   <ol id="results" class="results"></ol>
 </section>
 
