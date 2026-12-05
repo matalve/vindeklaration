@@ -1308,3 +1308,18 @@ def test_a_build_writes_hashed_files_and_pages_that_point_at_them(tmp_path) -> N
             assert re.fullmatch(r"/(site|sok|hitta)\.[0-9a-f]{8}\.(css|js)", ref), ref
             assert (out / ref.lstrip("/")).exists(), ref
 
+
+
+def test_a_list_under_150_kr_leaves_out_a_wine_at_150_kr() -> None:
+    """The heading and the URL say "under", so the bound is strict. A wine at
+    exactly the cap belongs to the next band up, not to this one."""
+    from src.site import LIST_MINIMUM, list_slices
+
+    wines = [declaring(price=149.0, additive_count=1) for _ in range(LIST_MINIMUM)]
+    wines.append(declaring(price=150.0, additive_count=0, name="At the cap"))
+    by_slug = {sl["slug"]: sl for sl in list_slices(wines)}
+
+    under = by_slug["rott-vin-under-150-kr"]
+    assert all(w["price"] < 150 for w in under["held"])
+    assert "At the cap" not in [w["name"] for w in under["ranked"]]
+    assert "At the cap" in [w["name"] for w in by_slug["rott-vin"]["ranked"]]
