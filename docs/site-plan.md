@@ -757,6 +757,14 @@ instead.
   in `PRODUCT.md` and `.impeccable/surfaces/`.
 - **The language link is a flag**, with its words kept for a screen reader,
   since a flag names a country and not a language.
+- **The wine page leads with its declaration**, rebuilt 2026-12-05. The
+  declaration is a raised panel, the page's one container, and its three
+  states differ by frame: a firm ink line when read, dashed when partly read,
+  the page's hairline with a regular-weight heading when the wine declares
+  nothing. Every other block is a plain section under a smaller sentence-case
+  heading. On a phone the bottle stays small beside the name instead of
+  filling the first screen above it, so the declaration is in view on
+  arrival — the shopper-in-the-aisle journey that has to be fastest.
 - **The header is a flat wine band from edge to edge**, its contents in the
   page's column, rebuilt 2026-12-05 from the front page mockup. It replaced a
   floating card with the glass standing in its hoist and a serif wordmark; the
@@ -773,9 +781,6 @@ instead.
 
 **Outstanding.**
 
-- **Rhythm on the wine page.** The declaration, the nutrition table and *where
-  to find it* are typographically identical, so nothing signals which one the
-  page is actually about.
 - **Typographic hierarchy generally.** Headings and body sit in one grey scale;
   the pages have sections but no visible order among them.
 - **A `_headers` file with a Content-Security-Policy** naming
