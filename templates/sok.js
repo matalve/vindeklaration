@@ -47,7 +47,12 @@ function stateLabel(row) {
   return window.SITE.stateSilent;
 }
 
-function loadIndex(onReady, onProgress) {
+// onError is called when the index cannot be fetched or read — a shop's
+// signal drops, or a 404 between deploys. Until 2026-12 nothing handled it:
+// the status stayed at "…" and, with _loading never reset, no keystroke could
+// try again. Only the fetch and the parse are caught. An error in the page's
+// own onReady is a bug, and must not be reported to the reader as the network.
+function loadIndex(onReady, onProgress, onError) {
   if (window.SITE._data) {
     onReady(window.SITE._data);
     return;
@@ -56,7 +61,10 @@ function loadIndex(onReady, onProgress) {
   window.SITE._loading = true;
   if (onProgress) onProgress();
   fetch(window.SITE.index)
-    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) throw new Error("index answered " + r.status);
+      return r.json();
+    })
     .then(function (payload) {
       payload.wines.forEach(function (row) {
         row._n = normalise(row[COL.NAME]);
@@ -64,7 +72,12 @@ function loadIndex(onReady, onProgress) {
       });
       window.SITE._data = payload;
       window.SITE._loading = false;
-      onReady(payload);
+      return payload;
+    })
+    .then(onReady, function () {
+      // Free the latch, so the next attempt actually fetches.
+      window.SITE._loading = false;
+      if (onError) onError();
     });
 }
 
@@ -78,8 +91,35 @@ function loadIndex(onReady, onProgress) {
   var hint = document.getElementById("hint");
   if (!input || !list || !hint) return;
 
-  function render(rows, total) {
+  // The count and "no matches" are written here, so a screen reader should
+  // hear them change. Set here as well as in the template, so it holds
+  // whichever template the hint comes from.
+  if (!hint.hasAttribute("aria-live")) hint.setAttribute("aria-live", "polite");
+
+  // Fifty at a time. The cap keeps a two-letter query from building thousands
+  // of rows on a phone; the button is what makes the rest reachable at all.
+  var PAGE = 50;
+  var limit = PAGE;
+  var hits = [];
+  var more = document.createElement("button");
+  more.type = "button";
+  more.className = "more-results";
+  more.hidden = true;
+  list.parentNode.insertBefore(more, list.nextSibling);
+  more.addEventListener("click", function () {
+    limit += PAGE;
+    render(hits);
+  });
+
+  function render(all) {
+    var rows = all.slice(0, limit);
+    var total = all.length;
     list.innerHTML = "";
+    more.hidden = rows.length >= total;
+    if (!more.hidden) {
+      more.textContent = window.SITE.showMore
+        .replace("{n}", Math.min(PAGE, total - rows.length));
+    }
     if (!rows.length) {
       hint.textContent = window.SITE.noResults;
       return;
@@ -118,13 +158,16 @@ function loadIndex(onReady, onProgress) {
     if (!data) return;
     var q = normalise(query.trim());
     if (q.length < 2) {
+      hits = [];
       list.innerHTML = "";
+      more.hidden = true;
       hint.textContent = window.SITE.hint;
       return;
     }
     // A bare number is almost always an article number off a shelf label.
     var byNumber = /^\d+$/.test(q);
-    var hits = [];
+    hits = [];
+    limit = PAGE;
     for (var i = 0; i < data.wines.length; i++) {
       var row = data.wines[i];
       var match = byNumber
@@ -132,12 +175,25 @@ function loadIndex(onReady, onProgress) {
         : row._n.indexOf(q) !== -1 || row._p.indexOf(q) !== -1;
       if (match) hits.push(row);
     }
-    render(hits.slice(0, 50), hits.length);
+    render(hits);
+  }
+
+  // The query goes into the address as it is typed, so Back from a wine page
+  // returns to these results rather than to an empty box. replaceState, not
+  // pushState: one entry per search, not one per keystroke.
+  function remember(query) {
+    if (!window.history || !window.history.replaceState) return;
+    var url = new URL(window.location.href);
+    if (query.trim().length >= 2) url.searchParams.set("q", query.trim());
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
   function go() {
+    remember(input.value);
     loadIndex(function () { search(input.value); },
-              function () { hint.textContent = "…"; });
+              function () { hint.textContent = "…"; },
+              function () { hint.textContent = window.SITE.searchFailed; });
   }
 
   // The index is a couple of megabytes uncompressed, so it is fetched on the

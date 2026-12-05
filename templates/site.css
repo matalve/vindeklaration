@@ -544,6 +544,21 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 1
 .results .state { font-size: 0.85rem; }
 .results .state-s { color: var(--muted); }
 .results .state-p { font-style: italic; }
+/* The rest of the matches, fifty at a time. A plain button in the page's
+   ink, quieter than a result. */
+.more-results {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--accent);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.more-results:hover { border-color: var(--accent); }
+.more-results:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Find — the filter -------------------------------------------------- */
 
