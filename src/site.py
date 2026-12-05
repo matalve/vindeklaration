@@ -1105,6 +1105,23 @@ def build(output: Path, limit: int | None = None) -> None:
             {"slug": sl["slug"], "heading": heading_for(sl)} for sl in slices
         ]
 
+        # The front page's chooser: one row per type, one cell per price band,
+        # in the fixed order of LIST_PRICE_CAPS. Built from the same slices as
+        # the list pages, so a band that fell under LIST_MINIMUM tonight is an
+        # empty cell rather than a link to a page that was not built.
+        built = {(sl["category"], sl["cap"]): sl["slug"] for sl in slices}
+        list_grid = []
+        for category in LIST_CATEGORIES:
+            cells = [
+                {"cap": cap, "slug": built.get((category, cap))}
+                for cap in LIST_PRICE_CAPS
+            ]
+            if any(cell["slug"] for cell in cells):
+                list_grid.append({
+                    "label": facets.get("category", {}).get(category) or category,
+                    "cells": cells,
+                })
+
         base = ""
 
         if lang in WINE_PAGE_LANGUAGES:
@@ -1139,8 +1156,10 @@ def build(output: Path, limit: int | None = None) -> None:
         (prefix / "index.html").write_text(
             index_template.render(
                 **urls("/", "/en/"),
+                section="home",
                 stats=stats, lang=lang, s=s, base=base, lang_root=lang_root,
-                generated=generated, cdn_checked=CDN_CHECKED, lists=list_links,
+                generated=generated, cdn_checked=CDN_CHECKED,
+                list_grid=list_grid, list_minimum=LIST_MINIMUM,
                 additive_names=additive_names(wines, lang),
             ),
             encoding="utf-8",
