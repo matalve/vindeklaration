@@ -84,8 +84,8 @@ var FIXED_RANGE = "Fast sortiment";
   // Price, country, category and buyability are complete: a wine either matches
   // or does not. Grape and food pairing are filled for only part of the
   // catalogue (the page states the share), so selecting one silently discards
-  // every wine whose field is
-  // empty — a gap in Systembolaget's metadata, not a supplier's silence. Those
+  // every wine whose field is empty — a gap in Systembolaget's metadata, not a
+  // supplier's silence. Those
   // two are counted separately so the results page can say which is which.
   function slice(data, c) {
     var kept = [], dropped = { grape: 0, pairing: 0, stock: 0, assortment: 0, stores: 0 };
