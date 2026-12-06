@@ -1,6 +1,16 @@
 {
  "unknown_tokens": [
   {
+   "token": "industriell",
+   "wines": 3,
+   "example": "https://www.systembolaget.se/produkt/vin/x-254701/"
+  },
+  {
+   "token": "atmosfär",
+   "wines": 3,
+   "example": "https://www.systembolaget.se/produkt/vin/x-254701/"
+  },
+  {
    "token": "kaliumsyra",
    "wines": 3,
    "example": "https://www.systembolaget.se/produkt/vin/x-7172501/"
@@ -9,16 +19,6 @@
    "token": "renad",
    "wines": 2,
    "example": "https://www.systembolaget.se/produkt/vin/x-7511008/"
-  },
-  {
-   "token": "industriell",
-   "wines": 2,
-   "example": "https://www.systembolaget.se/produkt/vin/x-7748401/"
-  },
-  {
-   "token": "atmosfär",
-   "wines": 2,
-   "example": "https://www.systembolaget.se/produkt/vin/x-7748401/"
   },
   {
    "token": "generale",
@@ -144,6 +144,16 @@
    "token": "konservierngs",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-9504201/"
+  },
+  {
+   "token": "jästautolysater",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-9562301/"
+  },
+  {
+   "token": "glykosidas",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-9562301/"
   }
  ],
  "fuzzy_matches": [
