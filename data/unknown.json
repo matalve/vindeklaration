@@ -146,6 +146,11 @@
    "example": "https://www.systembolaget.se/produkt/vin/x-9214401/"
   },
   {
+   "token": "svaveldoixid",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-9486701/"
+  },
+  {
    "token": "konservierngs",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-9504201/"
@@ -188,6 +193,10 @@
   },
   {
    "match": "packningsgaser -> rpackningsgaser",
+   "wines": 1
+  },
+  {
+   "match": "svaveldoixid -> svaveldoxid",
    "wines": 1
   },
   {
