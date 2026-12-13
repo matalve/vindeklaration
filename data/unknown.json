@@ -1,13 +1,13 @@
 {
  "unknown_tokens": [
   {
-   "token": "industriell",
-   "wines": 3,
-   "example": "https://www.systembolaget.se/produkt/vin/x-254701/"
+   "token": "atmosfär",
+   "wines": 5,
+   "example": "https://www.systembolaget.se/produkt/vin/x-222701/"
   },
   {
-   "token": "atmosfär",
-   "wines": 3,
+   "token": "industriell",
+   "wines": 4,
    "example": "https://www.systembolaget.se/produkt/vin/x-254701/"
   },
   {
@@ -29,6 +29,16 @@
    "token": "muscat",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-2030541/"
+  },
+  {
+   "token": "vinsra",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-222701/"
+  },
+  {
+   "token": "skyyande",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-222701/"
   },
   {
    "token": "polygreen",
@@ -59,6 +69,16 @@
    "token": "konservaringsmedel",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-5574201/"
+  },
+  {
+   "token": "konservationsmedel",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-5599206/"
+  },
+  {
+   "token": "sabiliseringsmedel",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-5890801/"
   },
   {
    "token": "tempranilo",
@@ -168,7 +188,19 @@
  ],
  "fuzzy_matches": [
   {
+   "match": "vinsra -> vinsyra",
+   "wines": 1
+  },
+  {
    "match": "konservaringsmedel -> konservringsmedel",
+   "wines": 1
+  },
+  {
+   "match": "konservationsmedel -> konservingsmedel",
+   "wines": 1
+  },
+  {
+   "match": "sabiliseringsmedel -> stabiliseringsmedel",
    "wines": 1
   },
   {
