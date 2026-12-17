@@ -166,6 +166,11 @@
    "example": "https://www.systembolaget.se/produkt/vin/x-9214401/"
   },
   {
+   "token": "antioxidationsmdele",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-9452201/"
+  },
+  {
    "token": "svaveldoixid",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-9486701/"
@@ -225,6 +230,10 @@
   },
   {
    "match": "packningsgaser -> rpackningsgaser",
+   "wines": 1
+  },
+  {
+   "match": "antioxidationsmdele -> antioxidationsmdel",
    "wines": 1
   },
   {
