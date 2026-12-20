@@ -41,6 +41,11 @@
    "example": "https://www.systembolaget.se/produkt/vin/x-222701/"
   },
   {
+   "token": "svavelhalsanhydrid",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-234201/"
+  },
+  {
    "token": "polygreen",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-259711/"

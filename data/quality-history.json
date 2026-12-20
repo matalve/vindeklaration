@@ -1167,6 +1167,14 @@
    "partial": 34,
    "partial_rate": 0.0092,
    "unknown_tokens": 38
+  },
+  {
+   "date": "2026-12-20",
+   "wines": 15524,
+   "declared": 3720,
+   "partial": 35,
+   "partial_rate": 0.0094,
+   "unknown_tokens": 39
   }
  ]
 }
