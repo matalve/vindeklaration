@@ -116,6 +116,11 @@
    "example": "https://www.systembolaget.se/produkt/vin/x-7604501/"
   },
   {
+   "token": "försurningsmedel",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-7757401/"
+  },
+  {
    "token": "antioxidenter",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-7797002/"
