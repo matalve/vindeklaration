@@ -176,6 +176,11 @@
    "example": "https://www.systembolaget.se/produkt/vin/x-9214401/"
   },
   {
+   "token": "vindyra",
+   "wines": 1,
+   "example": "https://www.systembolaget.se/produkt/vin/x-9318601/"
+  },
+  {
    "token": "antioxidationsmdele",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-9452201/"
