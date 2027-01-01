@@ -204,16 +204,6 @@
    "token": "konservierngs",
    "wines": 1,
    "example": "https://www.systembolaget.se/produkt/vin/x-9504201/"
-  },
-  {
-   "token": "jästautolysater",
-   "wines": 1,
-   "example": "https://www.systembolaget.se/produkt/vin/x-9562301/"
-  },
-  {
-   "token": "glykosidas",
-   "wines": 1,
-   "example": "https://www.systembolaget.se/produkt/vin/x-9562301/"
   }
  ],
  "fuzzy_matches": [
